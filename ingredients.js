@@ -141,4 +141,9 @@ const INGREDIENTS = [
   "thai curry paste",
   "coconut milk",
   "potatoes",
+  "sake",
+  "soy sauce",
+  "salmon filets",
+  "gochujang",
+  "honey",
 ];
