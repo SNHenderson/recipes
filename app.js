@@ -109,6 +109,25 @@ function randomItem(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+function pickFamily(recipes) {
+  const sizes = new Map();
+  for (const recipe of recipes) {
+    sizes.set(recipe.family, (sizes.get(recipe.family) || 0) + 1);
+  }
+  let total = 0;
+  for (const size of sizes.values()) {
+    total += Math.sqrt(size);
+  }
+  let roll = Math.random() * total;
+  for (const [family, size] of sizes) {
+    roll -= Math.sqrt(size);
+    if (roll < 0) {
+      return family;
+    }
+  }
+  return recipes[0].family;
+}
+
 function randomWeek(optionLists) {
   const chosen = [];
   const usedFamilies = new Set();
@@ -124,14 +143,13 @@ function randomWeek(optionLists) {
       chosen.push(null);
       continue;
     }
-    const family = randomItem(Array.from(new Set(open.map(function (meal) {
-      return meal.recipe.family;
-    }))));
-    const recipe = randomItem(Array.from(new Set(open.filter(function (meal) {
-      return meal.recipe.family === family;
-    }).map(function (meal) {
+    const recipes = Array.from(new Set(open.map(function (meal) {
       return meal.recipe;
-    }))));
+    })));
+    const family = pickFamily(recipes);
+    const recipe = randomItem(recipes.filter(function (option) {
+      return option.family === family;
+    }));
     const meal = randomItem(open.filter(function (option) {
       return option.recipe === recipe;
     }));
