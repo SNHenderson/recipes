@@ -1,9 +1,11 @@
 const WEIGHTS = {
-  sharedPerishable: 2,
-  singlePerishable: -1,
+  leftoverUsed: 2,
+  leftoverWasted: -1,
+  componentShared: 2,
   fastMatch: 1,
   fastMismatch: -1,
 };
+const KNOWN_INGREDIENTS = new Set(INGREDIENTS);
 const TOP_N = 20;
 
 const nights = [
@@ -133,46 +135,88 @@ function enumeratePlans(season) {
   return plans;
 }
 
-function sharedKeys(meal) {
-  const keys = new Set();
-  for (const dish of dishesOf(meal)) {
-    for (const ingredient of dish.ingredients) {
-      if (ingredient.component) {
-        keys.add(ingredient.component);
-        continue;
-      }
-      if (ingredient.optional) {
-        continue;
-      }
-      const info = INGREDIENTS[ingredient.item];
-      if (info && info.perishable) {
-        keys.add(ingredient.item);
-      }
-    }
-  }
-  return keys;
+function requiredItems(dish) {
+  return dish.ingredients.filter(function (ingredient) {
+    return !ingredient.component && !ingredient.optional;
+  });
 }
 
-function perishableCounts(plan) {
-  const counts = new Map();
+function componentNames(dish) {
+  return dish.ingredients
+    .filter(function (ingredient) {
+      return ingredient.component;
+    })
+    .map(function (ingredient) {
+      return ingredient.component;
+    });
+}
+
+function planUsage(plan) {
+  const dishes = [];
   for (const meal of plan) {
-    if (!meal) {
-      continue;
-    }
-    for (const key of sharedKeys(meal)) {
-      counts.set(key, (counts.get(key) || 0) + 1);
+    for (const dish of dishesOf(meal)) {
+      dishes.push(dish);
     }
   }
-  return counts;
+  const componentCounts = new Map();
+  for (const dish of dishes) {
+    for (const name of new Set(componentNames(dish))) {
+      componentCounts.set(name, (componentCounts.get(name) || 0) + 1);
+    }
+  }
+  for (const name of componentCounts.keys()) {
+    const component = findComponent(name);
+    if (component) {
+      dishes.push(component);
+    }
+  }
+  const itemCounts = new Map();
+  const leftovers = new Set();
+  for (const dish of dishes) {
+    const seen = new Set();
+    for (const ingredient of requiredItems(dish)) {
+      if (ingredient.leftover) {
+        leftovers.add(ingredient.item);
+      }
+      if (!seen.has(ingredient.item)) {
+        seen.add(ingredient.item);
+        itemCounts.set(ingredient.item, (itemCounts.get(ingredient.item) || 0) + 1);
+      }
+    }
+  }
+  return { itemCounts: itemCounts, leftovers: leftovers, componentCounts: componentCounts };
+}
+
+function sharedLabels(meal, usage) {
+  const labels = new Set();
+  for (const dish of dishesOf(meal)) {
+    for (const ingredient of requiredItems(dish)) {
+      if (usage.leftovers.has(ingredient.item) && usage.itemCounts.get(ingredient.item) >= 2) {
+        labels.add(ingredient.item);
+      }
+    }
+    for (const name of componentNames(dish)) {
+      if (usage.componentCounts.get(name) >= 2) {
+        labels.add(name);
+      }
+    }
+  }
+  return labels;
 }
 
 function scorePlan(plan) {
+  const usage = planUsage(plan);
   let score = 0;
-  for (const count of perishableCounts(plan).values()) {
-    if (count >= 2) {
-      score += WEIGHTS.sharedPerishable;
+  for (const item of usage.leftovers) {
+    if (usage.itemCounts.get(item) >= 2) {
+      score += WEIGHTS.leftoverUsed;
     } else {
-      score += WEIGHTS.singlePerishable;
+      score += WEIGHTS.leftoverWasted;
+    }
+  }
+  for (const count of usage.componentCounts.values()) {
+    if (count >= 2) {
+      score += WEIGHTS.componentShared;
     }
   }
   plan.forEach(function (meal, index) {
@@ -259,7 +303,7 @@ function dishName(dish, className) {
   return name;
 }
 
-function renderNight(night, meal, counts) {
+function renderNight(night, meal, usage) {
   const card = el("article", "night");
   card.appendChild(el("h3", null, night.day));
 
@@ -319,10 +363,8 @@ function renderNight(night, meal, counts) {
 
   const tags = el("div", "tags");
   tags.appendChild(el("span", "tag", meal.recipe.fast ? "Fast" : "Long"));
-  for (const key of sharedKeys(meal)) {
-    if (counts.get(key) >= 2) {
-      tags.appendChild(el("span", "tag shared", key));
-    }
+  for (const label of sharedLabels(meal, usage)) {
+    tags.appendChild(el("span", "tag shared", label));
   }
   card.appendChild(tags);
 
@@ -403,20 +445,14 @@ function renderGroceries(plan) {
   }
   const items = Array.from(byItem.keys());
   items.sort(function (a, b) {
-    const aPerishable = INGREDIENTS[a] && INGREDIENTS[a].perishable ? 0 : 1;
-    const bPerishable = INGREDIENTS[b] && INGREDIENTS[b].perishable ? 0 : 1;
-    if (aPerishable !== bPerishable) {
-      return aPerishable - bPerishable;
-    }
     return a.localeCompare(b);
   });
 
   const list = document.getElementById("groceries");
   list.replaceChildren();
   for (const item of items) {
-    const perishable = INGREDIENTS[item] && INGREDIENTS[item].perishable;
     const row = el("li");
-    row.appendChild(el("span", perishable ? "perishable" : null, item));
+    row.appendChild(el("span", "grocery-item", item));
     row.appendChild(el("span", "detail", ": " + byItem.get(item).join(", ")));
     list.appendChild(row);
   }
@@ -438,7 +474,7 @@ function renderWarnings() {
         }
         continue;
       }
-      if (!INGREDIENTS[ingredient.item]) {
+      if (!KNOWN_INGREDIENTS.has(ingredient.item)) {
         warn(container, 'Unknown ingredient "' + ingredient.item + '" in ' + dish.name);
       }
     }
@@ -454,11 +490,11 @@ function renderWarnings() {
 
 function render() {
   document.getElementById("season").textContent = currentSeason();
-  const counts = perishableCounts(currentPlan);
+  const usage = planUsage(currentPlan);
   const week = document.getElementById("week");
   week.replaceChildren();
   nights.forEach(function (night, index) {
-    week.appendChild(renderNight(night, currentPlan[index], counts));
+    week.appendChild(renderNight(night, currentPlan[index], usage));
   });
   renderAhead(currentPlan);
   renderGroceries(currentPlan);
