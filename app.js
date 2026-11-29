@@ -6,6 +6,7 @@ const WEIGHTS = {
   fastMismatch: -1,
 };
 const KNOWN_INGREDIENTS = new Set(INGREDIENTS);
+const KNOWN_STAPLES = new Set(STAPLES);
 const CANDIDATE_WEEKS = 30;
 const TARGET_SERVINGS = 6;
 const NUMBER_WORDS = {
@@ -556,15 +557,43 @@ function addGroceryLine(byItem, ingredient, label, factor) {
   if (!byItem.has(ingredient.item)) {
     byItem.set(ingredient.item, []);
   }
-  let line = "";
+  let text = "";
   if (ingredient.qty) {
-    line = scaleQty(ingredient.qty, factor) + " ";
+    text = scaleQty(ingredient.qty, factor) + " ";
   }
-  line = line + "(" + label + ")";
-  if (ingredient.optional) {
-    line = line + " optional";
+  text = text + "(" + label + ")";
+  byItem.get(ingredient.item).push({ text: text, optional: Boolean(ingredient.optional) });
+}
+
+function groceryRow(item, lines) {
+  const row = el("li");
+  row.appendChild(el("span", "grocery-item", item));
+  const details = el("span", "detail");
+  lines.forEach(function (line, index) {
+    if (index > 0) {
+      details.appendChild(document.createTextNode(", "));
+    } else {
+      details.appendChild(document.createTextNode(": "));
+    }
+    details.appendChild(document.createTextNode(line.text));
+    if (line.optional) {
+      details.appendChild(el("span", "pill-optional", "optional"));
+    }
+  });
+  row.appendChild(details);
+  return row;
+}
+
+function grocerySection(title, rows, className) {
+  const wrapper = el(className === "staples" ? "details" : "div", "grocery-section " + className);
+  const heading = el(className === "staples" ? "summary" : "h3", null, title + " (" + rows.length + ")");
+  wrapper.appendChild(heading);
+  const list = el("ul");
+  for (const row of rows) {
+    list.appendChild(row);
   }
-  byItem.get(ingredient.item).push(line);
+  wrapper.appendChild(list);
+  return wrapper;
 }
 
 function renderAhead(plan) {
@@ -608,13 +637,31 @@ function renderGroceries(plan) {
     return a.localeCompare(b);
   });
 
-  const list = document.getElementById("groceries");
-  list.replaceChildren();
+  const toBuy = [];
+  const optional = [];
+  const staples = [];
   for (const item of items) {
-    const row = el("li");
-    row.appendChild(el("span", "grocery-item", item));
-    row.appendChild(el("span", "detail", ": " + byItem.get(item).join(", ")));
-    list.appendChild(row);
+    const lines = byItem.get(item);
+    const row = groceryRow(item, lines);
+    if (KNOWN_STAPLES.has(item)) {
+      staples.push(row);
+    } else if (lines.every(function (line) {
+      return line.optional;
+    })) {
+      optional.push(row);
+    } else {
+      toBuy.push(row);
+    }
+  }
+
+  const container = document.getElementById("groceries");
+  container.replaceChildren();
+  container.appendChild(grocerySection("To buy", toBuy, "to-buy"));
+  if (optional.length > 0) {
+    container.appendChild(grocerySection("Optional", optional, "optional"));
+  }
+  if (staples.length > 0) {
+    container.appendChild(grocerySection("Staples, check you have", staples, "staples"));
   }
 }
 
@@ -637,6 +684,11 @@ function renderWarnings() {
       if (!KNOWN_INGREDIENTS.has(ingredient.item)) {
         warn(container, 'Unknown ingredient "' + ingredient.item + '" in ' + dish.name);
       }
+    }
+  }
+  for (const staple of STAPLES) {
+    if (!KNOWN_INGREDIENTS.has(staple)) {
+      warn(container, 'Staple "' + staple + '" is not a known ingredient');
     }
   }
   for (const recipe of RECIPES) {

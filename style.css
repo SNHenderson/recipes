@@ -198,7 +198,52 @@ select {
   margin-bottom: 24px;
 }
 
-#groceries, #ahead {
+.grocery-section {
+  margin-top: 16px;
+}
+
+.grocery-section h3,
+.grocery-section summary {
+  font-size: 0.95rem;
+  margin: 0 0 6px;
+}
+
+.grocery-section summary {
+  cursor: pointer;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+}
+
+.grocery-section ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.grocery-section.optional li {
+  font-style: italic;
+}
+
+.grocery-section.staples {
+  color: var(--muted);
+}
+
+.grocery-section.staples .grocery-item {
+  font-weight: 400;
+}
+
+.pill-optional {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-style: normal;
+  background: var(--warn);
+  color: var(--text);
+}
+
+#ahead {
   margin: 0;
   padding-left: 20px;
   line-height: 1.7;
