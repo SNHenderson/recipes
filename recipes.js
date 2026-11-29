@@ -948,6 +948,7 @@ const RECIPES = [
     source: "",
     ingredients: [
       { item: "japanese curry roux", qty: "1 box (instant)" },
+      { item: "curry vegetables", qty: "per the box, varies (onion, carrot, etc.)" },
       { item: "boneless chicken thighs" },
       { item: "potatoes", qty: "mashed, for the top" },
     ],

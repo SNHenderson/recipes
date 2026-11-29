@@ -53,6 +53,7 @@ const INGREDIENTS = [
   "crushed red pepper",
   "crusty bread",
   "cumin",
+  "curry vegetables",
   "cumin seeds",
   "curry leaves",
   "dijon mustard",
