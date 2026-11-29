@@ -94,6 +94,7 @@ const INGREDIENTS = [
   "hummus",
   "italian sausage",
   "kaiser rolls",
+  "japanese curry roux",
   "kala namak",
   "kashmiri chili powder",
   "kasuri methi",

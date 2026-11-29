@@ -939,6 +939,20 @@ const RECIPES = [
     ],
   },
   {
+    name: "Japanese curry shepherd's pie",
+    cook: "wife",
+    family: "shepherd's pie",
+    season: "year_round",
+    fast: false,
+    scales: true,
+    source: "",
+    ingredients: [
+      { item: "japanese curry roux", qty: "1 box (instant)" },
+      { item: "boneless chicken thighs" },
+      { item: "potatoes", qty: "mashed, for the top" },
+    ],
+  },
+  {
     name: "Skillet mac and cheese",
     serves: 4,
     cook: "wife",
