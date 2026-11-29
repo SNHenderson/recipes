@@ -151,37 +151,46 @@ function componentNames(dish) {
     });
 }
 
-function planUsage(plan) {
-  const dishes = [];
-  for (const meal of plan) {
-    for (const dish of dishesOf(meal)) {
-      dishes.push(dish);
-    }
-  }
-  const componentCounts = new Map();
+function mealDishes(meal) {
+  const dishes = dishesOf(meal);
+  const names = new Set();
   for (const dish of dishes) {
-    for (const name of new Set(componentNames(dish))) {
-      componentCounts.set(name, (componentCounts.get(name) || 0) + 1);
+    for (const name of componentNames(dish)) {
+      names.add(name);
     }
   }
-  for (const name of componentCounts.keys()) {
+  for (const name of names) {
     const component = findComponent(name);
     if (component) {
       dishes.push(component);
     }
   }
+  return { dishes: dishes, components: names };
+}
+
+function planUsage(plan) {
   const itemCounts = new Map();
+  const componentCounts = new Map();
   const leftovers = new Set();
-  for (const dish of dishes) {
+  for (const meal of plan) {
+    if (!meal) {
+      continue;
+    }
+    const parts = mealDishes(meal);
+    for (const name of parts.components) {
+      componentCounts.set(name, (componentCounts.get(name) || 0) + 1);
+    }
     const seen = new Set();
-    for (const ingredient of requiredItems(dish)) {
-      if (ingredient.leftover) {
-        leftovers.add(ingredient.item);
-      }
-      if (!seen.has(ingredient.item)) {
+    for (const dish of parts.dishes) {
+      for (const ingredient of requiredItems(dish)) {
+        if (ingredient.leftover) {
+          leftovers.add(ingredient.item);
+        }
         seen.add(ingredient.item);
-        itemCounts.set(ingredient.item, (itemCounts.get(ingredient.item) || 0) + 1);
       }
+    }
+    for (const item of seen) {
+      itemCounts.set(item, (itemCounts.get(item) || 0) + 1);
     }
   }
   return { itemCounts: itemCounts, leftovers: leftovers, componentCounts: componentCounts };
@@ -189,7 +198,7 @@ function planUsage(plan) {
 
 function sharedLabels(meal, usage) {
   const labels = new Set();
-  for (const dish of dishesOf(meal)) {
+  for (const dish of mealDishes(meal).dishes) {
     for (const ingredient of requiredItems(dish)) {
       if (usage.leftovers.has(ingredient.item) && usage.itemCounts.get(ingredient.item) >= 2) {
         labels.add(ingredient.item);
@@ -239,13 +248,16 @@ function pickPlan() {
   scored.sort(function (a, b) {
     return b.score - a.score;
   });
-  const top = scored.slice(0, TOP_N);
-  if (top.length === 0) {
+  if (scored.length === 0) {
     return nights.map(function () {
       return null;
     });
   }
-  const lowest = top[top.length - 1].score;
+  const cutoff = scored[Math.min(TOP_N, scored.length) - 1].score;
+  const top = scored.filter(function (entry) {
+    return entry.score >= cutoff;
+  });
+  const lowest = cutoff;
   const weights = top.map(function (entry) {
     return entry.score - lowest + 1;
   });
