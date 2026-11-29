@@ -67,7 +67,99 @@ const COMPONENTS = [
   },
 ];
 
-const SIDES = [];
+const SIDES = [
+  {
+    name: "Smashed cucumber",
+    serves: 4,
+    source: "https://www.seriouseats.com/sichuan-style-smashed-cucumber-salad-recipe",
+    ingredients: [
+      { item: "english cucumber", qty: "1 whole" },
+      { item: "kosher salt" },
+      { item: "garlic", qty: "2 medium cloves" },
+      { item: "chinese black vinegar", qty: "1 teaspoon (or rice vinegar)" },
+      { item: "sesame oil", qty: "1/2 teaspoon", optional: true },
+    ],
+  },
+  {
+    name: "Blanched baby bok choy",
+    source: "https://www.youtube.com/watch?v=yvIZ19IN2yY",
+    ingredients: [{ item: "baby bok choy" }],
+  },
+  {
+    name: "Julienned cucumber and carrot",
+    source: "https://www.reddit.com/r/Cooking/comments/a56dhf/",
+    ingredients: [{ item: "english cucumber" }, { item: "carrot" }],
+  },
+  {
+    name: "Blanched bean sprouts",
+    source: "https://www.reddit.com/r/Cooking/comments/a56dhf/",
+    ingredients: [{ item: "mung bean sprouts" }],
+  },
+  {
+    name: "Julienned napa cabbage",
+    source: "https://www.reddit.com/r/Cooking/comments/a56dhf/",
+    ingredients: [{ item: "napa cabbage" }],
+  },
+  {
+    name: "Chips",
+    source: "",
+    ingredients: [{ item: "potato chips", qty: "store-bought" }],
+  },
+  {
+    name: "Vinegar coleslaw",
+    serves: 12,
+    source: "https://www.seriouseats.com/vinegar-coleslaw-recipe",
+    ingredients: [
+      { item: "apple cider vinegar", qty: "1 cup" },
+      { item: "sugar", qty: "1 cup + 2/3 cup" },
+      { item: "extra virgin olive oil", qty: "3 tablespoons" },
+      { item: "garlic", qty: "1 teaspoon finely minced (about 1 medium clove)" },
+      { item: "kosher salt", qty: "1 teaspoon + 1/3 cup" },
+      { item: "black pepper", qty: "1 teaspoon" },
+      { item: "celery seeds", qty: "1 teaspoon" },
+      { item: "cabbage", qty: "1 large head green (about 3 1/2 pounds)" },
+      { item: "carrot", qty: "1 large" },
+      { item: "onion", qty: "1 medium yellow" },
+    ],
+  },
+  {
+    name: "Parsley and onion salad",
+    source: "https://www.youtube.com/watch?v=71E4N87x4q0",
+    ingredients: [{ item: "parsley" }, { item: "onion" }],
+  },
+  {
+    name: "Shirazi salad",
+    serves: 6,
+    source: "https://www.seriouseats.com/salad-e-shirazi-persian-cucumber-and-tomato-salad-recipe-8385448",
+    ingredients: [
+      { item: "red wine vinegar", qty: "1/4 cup (or verjuice, cider vinegar, lemon or lime juice)" },
+      { item: "extra virgin olive oil", qty: "1/4 cup" },
+      { item: "dried mint", qty: "1 teaspoon crushed" },
+      { item: "kosher salt", qty: "2 teaspoons Diamond Crystal" },
+      { item: "black pepper", qty: "1 teaspoon" },
+      { item: "tomato", qty: "14 ounces (about 3 medium)" },
+      { item: "persian cucumbers", qty: "3 (about 12 ounces)" },
+      { item: "red onion", qty: "1 medium (about 8 ounces)" },
+      { item: "sumac", qty: "1/4 teaspoon plus extra to taste" },
+    ],
+  },
+  {
+    name: "Easy roasted broccoli",
+    serves: 4,
+    source: "https://www.seriouseats.com/easy-roasted-broccoli-recipe",
+    ingredients: [
+      { item: "broccoli", qty: "1 head (about 1 pound florets)" },
+      { item: "extra virgin olive oil", qty: "3 tablespoons" },
+      { item: "kosher salt" },
+      { item: "black pepper" },
+    ],
+  },
+  {
+    name: "Green salad with lemon vinaigrette",
+    source: "",
+    ingredients: [{ item: "salad greens" }, { component: "Lemon vinaigrette" }],
+  },
+];
 
 const RECIPES = [
   {
@@ -161,6 +253,7 @@ const RECIPES = [
   },
   {
     name: "Turkey Applejack",
+    sides: ["Chips", "Vinegar coleslaw"],
     cook: "me",
     family: "sandwich",
     season: "year_round",
@@ -180,6 +273,7 @@ const RECIPES = [
   },
   {
     name: "BLT",
+    sides: ["Chips", "Vinegar coleslaw"],
     serves: 1,
     cook: "me",
     family: "sandwich",
@@ -199,6 +293,7 @@ const RECIPES = [
   },
   {
     name: "Italian sub (Dr. Frank's Special)",
+    sides: ["Chips", "Vinegar coleslaw"],
     cook: "me",
     family: "sandwich",
     season: "year_round",
@@ -222,6 +317,7 @@ const RECIPES = [
   },
   {
     name: "Big Mike",
+    sides: ["Chips", "Vinegar coleslaw"],
     cook: "me",
     family: "sandwich",
     season: "year_round",
@@ -243,6 +339,7 @@ const RECIPES = [
   },
   {
     name: "Smothered Irishman",
+    sides: ["Chips", "Vinegar coleslaw"],
     cook: "me",
     family: "sandwich",
     season: "year_round",
@@ -560,6 +657,7 @@ const RECIPES = [
   },
   {
     name: "Pesto pasta",
+    sides: ["Easy roasted broccoli", "Green salad with lemon vinaigrette"],
     serves: 6,
     cook: "me",
     family: "pasta",
@@ -579,6 +677,7 @@ const RECIPES = [
   },
   {
     name: "Spaghetti",
+    sides: ["Easy roasted broccoli", "Green salad with lemon vinaigrette"],
     serves: 4,
     cook: "me",
     family: "pasta",
@@ -598,6 +697,7 @@ const RECIPES = [
   },
   {
     name: "Arayes",
+    sides: ["Parsley and onion salad", "Shirazi salad"],
     serves: 4,
     cook: "me",
     family: "arayes",
@@ -622,6 +722,7 @@ const RECIPES = [
   },
   {
     name: "Dan dan noodles",
+    sides: ["Smashed cucumber", "Blanched baby bok choy", "Julienned cucumber and carrot"],
     serves: 4,
     cook: "me",
     family: "noodles",
@@ -650,6 +751,7 @@ const RECIPES = [
   },
   {
     name: "Shaxian peanut sauce noodles",
+    sides: ["Smashed cucumber", "Blanched baby bok choy"],
     serves: 1,
     cook: "me",
     family: "noodles",
@@ -670,6 +772,7 @@ const RECIPES = [
   },
   {
     name: "Zha jiang noodles",
+    sides: ["Smashed cucumber", "Blanched baby bok choy", "Julienned cucumber and carrot", "Blanched bean sprouts", "Julienned napa cabbage"],
     cook: "me",
     family: "noodles",
     season: "year_round",
