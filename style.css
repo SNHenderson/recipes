@@ -193,7 +193,16 @@ select {
   margin-bottom: 24px;
 }
 
-#groceries, #ahead {
+.gaps {
+  margin-top: 24px;
+}
+
+.gaps summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#groceries, #ahead, #gaps {
   margin: 0;
   padding-left: 20px;
   line-height: 1.7;

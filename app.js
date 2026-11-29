@@ -488,6 +488,36 @@ function renderWarnings() {
   }
 }
 
+function renderGaps() {
+  const users = new Map();
+  const leftovers = new Set();
+  for (const dish of RECIPES.concat(SIDES, COMPONENTS)) {
+    for (const ingredient of requiredItems(dish)) {
+      if (ingredient.leftover) {
+        leftovers.add(ingredient.item);
+      }
+      if (!users.has(ingredient.item)) {
+        users.set(ingredient.item, new Set());
+      }
+      users.get(ingredient.item).add(dish.name);
+    }
+  }
+  const list = document.getElementById("gaps");
+  list.replaceChildren();
+  const lonely = Array.from(leftovers).filter(function (item) {
+    return users.get(item).size < 2;
+  });
+  lonely.sort(function (a, b) {
+    return a.localeCompare(b);
+  });
+  for (const item of lonely) {
+    list.appendChild(el("li", null, item + " (" + Array.from(users.get(item)).join(", ") + ")"));
+  }
+  if (lonely.length === 0) {
+    list.appendChild(el("li", "empty", "None"));
+  }
+}
+
 function render() {
   document.getElementById("season").textContent = currentSeason();
   const usage = planUsage(currentPlan);
@@ -507,4 +537,5 @@ function regenerate() {
 
 document.getElementById("regenerate").addEventListener("click", regenerate);
 renderWarnings();
+renderGaps();
 regenerate();
