@@ -333,6 +333,7 @@ const RECIPES = [
   },
   {
     name: "Chicken saag",
+    serves: 6,
     cook: "me",
     family: "curry",
     season: "year_round",
@@ -449,6 +450,7 @@ const RECIPES = [
   },
   {
     name: "Keema matar",
+    serves: 4,
     cook: "me",
     family: "curry",
     season: "year_round",
