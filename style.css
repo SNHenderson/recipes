@@ -181,7 +181,11 @@ select {
   background: var(--card);
 }
 
-#groceries {
+#ahead-section {
+  margin-bottom: 24px;
+}
+
+#groceries, #ahead {
   margin: 0;
   padding-left: 20px;
   line-height: 1.7;

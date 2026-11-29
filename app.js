@@ -82,21 +82,38 @@ function enumeratePlans(season) {
   return plans;
 }
 
+function findComponent(name) {
+  return COMPONENTS.find(function (component) {
+    return component.name === name;
+  });
+}
+
+function sharedKeys(recipe) {
+  const keys = new Set();
+  for (const ingredient of recipe.ingredients) {
+    if (ingredient.component) {
+      keys.add(ingredient.component);
+      continue;
+    }
+    if (ingredient.optional) {
+      continue;
+    }
+    const info = INGREDIENTS[ingredient.item];
+    if (info && info.perishable) {
+      keys.add(ingredient.item);
+    }
+  }
+  return keys;
+}
+
 function perishableCounts(plan) {
   const counts = new Map();
   for (const recipe of plan) {
     if (!recipe) {
       continue;
     }
-    const items = new Set();
-    for (const ingredient of recipe.ingredients) {
-      const info = INGREDIENTS[ingredient.item];
-      if (info && info.perishable) {
-        items.add(ingredient.item);
-      }
-    }
-    for (const item of items) {
-      counts.set(item, (counts.get(item) || 0) + 1);
+    for (const key of sharedKeys(recipe)) {
+      counts.set(key, (counts.get(key) || 0) + 1);
     }
   }
   return counts;
@@ -246,11 +263,9 @@ function renderNight(night, recipe, counts) {
 
   const tags = el("div", "tags");
   tags.appendChild(el("span", "tag", recipe.fast ? "Fast" : "Long"));
-  const shown = new Set();
-  for (const ingredient of recipe.ingredients) {
-    if (counts.get(ingredient.item) >= 2 && !shown.has(ingredient.item)) {
-      shown.add(ingredient.item);
-      tags.appendChild(el("span", "tag shared", ingredient.item));
+  for (const key of sharedKeys(recipe)) {
+    if (counts.get(key) >= 2) {
+      tags.appendChild(el("span", "tag shared", key));
     }
   }
   card.appendChild(tags);
@@ -261,6 +276,54 @@ function renderNight(night, recipe, counts) {
   return card;
 }
 
+function componentsUsed(plan) {
+  const used = new Map();
+  for (const recipe of plan) {
+    if (!recipe) {
+      continue;
+    }
+    for (const ingredient of recipe.ingredients) {
+      if (!ingredient.component) {
+        continue;
+      }
+      if (!used.has(ingredient.component)) {
+        used.set(ingredient.component, []);
+      }
+      used.get(ingredient.component).push(recipe.name);
+    }
+  }
+  return used;
+}
+
+function addGroceryLine(byItem, ingredient, label) {
+  if (!byItem.has(ingredient.item)) {
+    byItem.set(ingredient.item, []);
+  }
+  let line = "";
+  if (ingredient.qty) {
+    line = ingredient.qty + " ";
+  }
+  line = line + "(" + label + ")";
+  if (ingredient.optional) {
+    line = line + " optional";
+  }
+  byItem.get(ingredient.item).push(line);
+}
+
+function renderAhead(plan) {
+  const list = document.getElementById("ahead");
+  list.replaceChildren();
+  for (const [name, dinners] of componentsUsed(plan)) {
+    list.appendChild(el("li", null, name + " (for " + dinners.join(", ") + ")"));
+  }
+  for (const recipe of plan) {
+    if (recipe && recipe.ahead) {
+      list.appendChild(el("li", null, recipe.ahead + " (" + recipe.name + ")"));
+    }
+  }
+  document.getElementById("ahead-section").hidden = list.children.length === 0;
+}
+
 function renderGroceries(plan) {
   const byItem = new Map();
   for (const recipe of plan) {
@@ -268,10 +331,18 @@ function renderGroceries(plan) {
       continue;
     }
     for (const ingredient of recipe.ingredients) {
-      if (!byItem.has(ingredient.item)) {
-        byItem.set(ingredient.item, []);
+      if (!ingredient.component) {
+        addGroceryLine(byItem, ingredient, recipe.name);
       }
-      byItem.get(ingredient.item).push(ingredient.qty + " (" + recipe.name + ")");
+    }
+  }
+  for (const name of componentsUsed(plan).keys()) {
+    const component = findComponent(name);
+    if (!component) {
+      continue;
+    }
+    for (const ingredient of component.ingredients) {
+      addGroceryLine(byItem, ingredient, component.name);
     }
   }
   const items = Array.from(byItem.keys());
@@ -298,8 +369,17 @@ function renderGroceries(plan) {
 function renderWarnings() {
   const container = document.getElementById("warnings");
   container.replaceChildren();
-  for (const recipe of RECIPES) {
+  const all = RECIPES.concat(COMPONENTS);
+  for (const recipe of all) {
     for (const ingredient of recipe.ingredients) {
+      if (ingredient.component) {
+        if (!findComponent(ingredient.component)) {
+          container.appendChild(
+            el("div", "warning", 'Unknown component "' + ingredient.component + '" in ' + recipe.name)
+          );
+        }
+        continue;
+      }
       if (!INGREDIENTS[ingredient.item]) {
         container.appendChild(
           el("div", "warning", 'Unknown ingredient "' + ingredient.item + '" in ' + recipe.name)
@@ -317,6 +397,7 @@ function render() {
   nights.forEach(function (night, index) {
     week.appendChild(renderNight(night, currentPlan[index], counts));
   });
+  renderAhead(currentPlan);
   renderGroceries(currentPlan);
 }
 
