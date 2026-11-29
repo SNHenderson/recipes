@@ -146,4 +146,11 @@ const INGREDIENTS = [
   "salmon filets",
   "gochujang",
   "honey",
+  "dried pasta",
+  "yukon gold potato",
+  "green beans",
+  "ground beef",
+  "pomegranate molasses",
+  "baharat",
+  "ground cinnamon",
 ];
