@@ -583,7 +583,7 @@ const RECIPES = [
     cook: "me",
     family: "pasta",
     season: "year_round",
-    fast: false,
+    fast: true,
     scales: true,
     source: "https://www.thekitchn.com/marcella-hazans-amazing-4ingre-144538",
     ingredients: [
