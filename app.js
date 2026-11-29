@@ -185,6 +185,28 @@ function mealDishes(meal) {
   return { dishes: dishes, components: names };
 }
 
+const mealSummaries = new WeakMap();
+
+function mealSummary(meal) {
+  if (mealSummaries.has(meal)) {
+    return mealSummaries.get(meal);
+  }
+  const parts = mealDishes(meal);
+  const items = new Set();
+  const leftovers = new Set();
+  for (const dish of parts.dishes) {
+    for (const ingredient of requiredItems(dish)) {
+      if (ingredient.leftover) {
+        leftovers.add(ingredient.item);
+      }
+      items.add(ingredient.item);
+    }
+  }
+  const summary = { items: items, leftovers: leftovers, components: parts.components };
+  mealSummaries.set(meal, summary);
+  return summary;
+}
+
 function planUsage(plan) {
   const itemCounts = new Map();
   const componentCounts = new Map();
@@ -193,20 +215,14 @@ function planUsage(plan) {
     if (!meal) {
       continue;
     }
-    const parts = mealDishes(meal);
-    for (const name of parts.components) {
+    const summary = mealSummary(meal);
+    for (const name of summary.components) {
       componentCounts.set(name, (componentCounts.get(name) || 0) + 1);
     }
-    const seen = new Set();
-    for (const dish of parts.dishes) {
-      for (const ingredient of requiredItems(dish)) {
-        if (ingredient.leftover) {
-          leftovers.add(ingredient.item);
-        }
-        seen.add(ingredient.item);
-      }
+    for (const item of summary.leftovers) {
+      leftovers.add(item);
     }
-    for (const item of seen) {
+    for (const item of summary.items) {
       itemCounts.set(item, (itemCounts.get(item) || 0) + 1);
     }
   }
@@ -230,19 +246,45 @@ function sharedLabels(meal, usage) {
   return labels;
 }
 
-function scorePlan(plan) {
-  const usage = planUsage(plan);
-  let score = 0;
-  for (const item of usage.leftovers) {
-    if (usage.itemCounts.get(item) >= 2) {
-      score += WEIGHTS.leftoverUsed;
-    } else {
-      score += WEIGHTS.leftoverWasted;
+function countIn(summaries, key, item) {
+  let count = 0;
+  for (const summary of summaries) {
+    if (summary[key].has(item)) {
+      count += 1;
     }
   }
-  for (const count of usage.componentCounts.values()) {
-    if (count >= 2) {
-      score += WEIGHTS.componentShared;
+  return count;
+}
+
+function scorePlan(plan) {
+  const summaries = [];
+  for (const meal of plan) {
+    if (meal) {
+      summaries.push(mealSummary(meal));
+    }
+  }
+  let score = 0;
+  const scored = new Set();
+  for (const summary of summaries) {
+    for (const item of summary.leftovers) {
+      if (scored.has(item)) {
+        continue;
+      }
+      scored.add(item);
+      if (countIn(summaries, "items", item) >= 2) {
+        score += WEIGHTS.leftoverUsed;
+      } else {
+        score += WEIGHTS.leftoverWasted;
+      }
+    }
+  }
+  const sharedComponents = new Set();
+  for (const summary of summaries) {
+    for (const name of summary.components) {
+      if (!sharedComponents.has(name) && countIn(summaries, "components", name) >= 2) {
+        sharedComponents.add(name);
+        score += WEIGHTS.componentShared;
+      }
     }
   }
   plan.forEach(function (meal, index) {
