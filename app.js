@@ -23,6 +23,13 @@ function currentSeason() {
   return "cool";
 }
 
+function inSeason(entry, season) {
+  if (!entry.season || entry.season === "year_round") {
+    return true;
+  }
+  return entry.season === season;
+}
+
 function prefersFast(night) {
   if (night.cook === "me") {
     return true;
@@ -30,24 +37,58 @@ function prefersFast(night) {
   return night.length === "short";
 }
 
-function candidatesFor(night, season) {
-  return RECIPES.filter(function (recipe) {
-    if (recipe.cook !== night.cook) {
-      return false;
-    }
-    if (recipe.season !== "year_round" && recipe.season !== season) {
-      return false;
-    }
-    if (night.company && !recipe.scales) {
-      return false;
-    }
-    return true;
+function findComponent(name) {
+  return COMPONENTS.find(function (component) {
+    return component.name === name;
   });
 }
 
+function findSide(name) {
+  return SIDES.find(function (side) {
+    return side.name === name;
+  });
+}
+
+function dishesOf(meal) {
+  if (!meal) {
+    return [];
+  }
+  if (meal.side) {
+    return [meal.recipe, meal.side];
+  }
+  return [meal.recipe];
+}
+
+function optionsFor(night, season) {
+  const options = [];
+  for (const recipe of RECIPES) {
+    if (recipe.cook !== night.cook) {
+      continue;
+    }
+    if (!inSeason(recipe, season)) {
+      continue;
+    }
+    if (night.company && !recipe.scales) {
+      continue;
+    }
+    const sideNames = recipe.sides || [];
+    const sides = sideNames.map(findSide).filter(function (side) {
+      return side && inSeason(side, season);
+    });
+    if (sides.length === 0) {
+      options.push({ recipe: recipe, side: null });
+      continue;
+    }
+    for (const side of sides) {
+      options.push({ recipe: recipe, side: side });
+    }
+  }
+  return options;
+}
+
 function enumeratePlans(season) {
-  const candidateLists = nights.map(function (night) {
-    return candidatesFor(night, season);
+  const optionLists = nights.map(function (night) {
+    return optionsFor(night, season);
   });
   const plans = [];
 
@@ -56,14 +97,24 @@ function enumeratePlans(season) {
       plans.push(chosen.slice());
       return;
     }
+    const usedRecipes = new Set();
     const usedFamilies = new Set();
-    for (const recipe of chosen) {
-      if (recipe) {
-        usedFamilies.add(recipe.family);
+    const usedSides = new Set();
+    for (const meal of chosen) {
+      if (!meal) {
+        continue;
+      }
+      usedRecipes.add(meal.recipe);
+      usedFamilies.add(meal.recipe.family);
+      if (meal.side) {
+        usedSides.add(meal.side);
       }
     }
-    const options = candidateLists[index].filter(function (recipe) {
-      return !chosen.includes(recipe) && !usedFamilies.has(recipe.family);
+    const options = optionLists[index].filter(function (meal) {
+      if (usedRecipes.has(meal.recipe) || usedFamilies.has(meal.recipe.family)) {
+        return false;
+      }
+      return !(meal.side && usedSides.has(meal.side));
     });
     if (options.length === 0) {
       chosen.push(null);
@@ -71,8 +122,8 @@ function enumeratePlans(season) {
       chosen.pop();
       return;
     }
-    for (const recipe of options) {
-      chosen.push(recipe);
+    for (const meal of options) {
+      chosen.push(meal);
       build(index + 1, chosen);
       chosen.pop();
     }
@@ -82,25 +133,21 @@ function enumeratePlans(season) {
   return plans;
 }
 
-function findComponent(name) {
-  return COMPONENTS.find(function (component) {
-    return component.name === name;
-  });
-}
-
-function sharedKeys(recipe) {
+function sharedKeys(meal) {
   const keys = new Set();
-  for (const ingredient of recipe.ingredients) {
-    if (ingredient.component) {
-      keys.add(ingredient.component);
-      continue;
-    }
-    if (ingredient.optional) {
-      continue;
-    }
-    const info = INGREDIENTS[ingredient.item];
-    if (info && info.perishable) {
-      keys.add(ingredient.item);
+  for (const dish of dishesOf(meal)) {
+    for (const ingredient of dish.ingredients) {
+      if (ingredient.component) {
+        keys.add(ingredient.component);
+        continue;
+      }
+      if (ingredient.optional) {
+        continue;
+      }
+      const info = INGREDIENTS[ingredient.item];
+      if (info && info.perishable) {
+        keys.add(ingredient.item);
+      }
     }
   }
   return keys;
@@ -108,11 +155,11 @@ function sharedKeys(recipe) {
 
 function perishableCounts(plan) {
   const counts = new Map();
-  for (const recipe of plan) {
-    if (!recipe) {
+  for (const meal of plan) {
+    if (!meal) {
       continue;
     }
-    for (const key of sharedKeys(recipe)) {
+    for (const key of sharedKeys(meal)) {
       counts.set(key, (counts.get(key) || 0) + 1);
     }
   }
@@ -128,11 +175,11 @@ function scorePlan(plan) {
       score += WEIGHTS.singlePerishable;
     }
   }
-  plan.forEach(function (recipe, index) {
-    if (!recipe) {
+  plan.forEach(function (meal, index) {
+    if (!meal) {
       return;
     }
-    if (recipe.fast === prefersFast(nights[index])) {
+    if (meal.recipe.fast === prefersFast(nights[index])) {
       score += WEIGHTS.fastMatch;
     } else {
       score += WEIGHTS.fastMismatch;
@@ -198,7 +245,21 @@ function select(options, value, onChange) {
   return node;
 }
 
-function renderNight(night, recipe, counts) {
+function dishName(dish, className) {
+  const name = el("div", className);
+  if (dish.source && dish.source.startsWith("http")) {
+    const link = el("a", null, dish.name);
+    link.href = dish.source;
+    link.target = "_blank";
+    link.rel = "noopener";
+    name.appendChild(link);
+  } else {
+    name.textContent = dish.name;
+  }
+  return name;
+}
+
+function renderNight(night, meal, counts) {
   const card = el("article", "night");
   card.appendChild(el("h3", null, night.day));
 
@@ -244,52 +305,46 @@ function renderNight(night, recipe, counts) {
   settings.appendChild(companyLabel);
   card.appendChild(settings);
 
-  if (!recipe) {
+  if (!meal) {
     card.appendChild(el("div", "empty", "No matching recipe"));
     return card;
   }
 
-  const name = el("div", "recipe-name");
-  if (recipe.source && recipe.source.startsWith("http")) {
-    const link = el("a", null, recipe.name);
-    link.href = recipe.source;
-    link.target = "_blank";
-    link.rel = "noopener";
-    name.appendChild(link);
-  } else {
-    name.textContent = recipe.name;
+  card.appendChild(dishName(meal.recipe, "recipe-name"));
+  if (meal.side) {
+    const side = dishName(meal.side, "side-name");
+    side.prepend(document.createTextNode("+ "));
+    card.appendChild(side);
   }
-  card.appendChild(name);
 
   const tags = el("div", "tags");
-  tags.appendChild(el("span", "tag", recipe.fast ? "Fast" : "Long"));
-  for (const key of sharedKeys(recipe)) {
+  tags.appendChild(el("span", "tag", meal.recipe.fast ? "Fast" : "Long"));
+  for (const key of sharedKeys(meal)) {
     if (counts.get(key) >= 2) {
       tags.appendChild(el("span", "tag shared", key));
     }
   }
   card.appendChild(tags);
 
-  if (recipe.source && !recipe.source.startsWith("http")) {
-    card.appendChild(el("div", "detail", recipe.source));
+  if (meal.recipe.source && !meal.recipe.source.startsWith("http")) {
+    card.appendChild(el("div", "detail", meal.recipe.source));
   }
   return card;
 }
 
 function componentsUsed(plan) {
   const used = new Map();
-  for (const recipe of plan) {
-    if (!recipe) {
-      continue;
-    }
-    for (const ingredient of recipe.ingredients) {
-      if (!ingredient.component) {
-        continue;
+  for (const meal of plan) {
+    for (const dish of dishesOf(meal)) {
+      for (const ingredient of dish.ingredients) {
+        if (!ingredient.component) {
+          continue;
+        }
+        if (!used.has(ingredient.component)) {
+          used.set(ingredient.component, []);
+        }
+        used.get(ingredient.component).push(dish.name);
       }
-      if (!used.has(ingredient.component)) {
-        used.set(ingredient.component, []);
-      }
-      used.get(ingredient.component).push(recipe.name);
     }
   }
   return used;
@@ -313,12 +368,14 @@ function addGroceryLine(byItem, ingredient, label) {
 function renderAhead(plan) {
   const list = document.getElementById("ahead");
   list.replaceChildren();
-  for (const [name, dinners] of componentsUsed(plan)) {
-    list.appendChild(el("li", null, name + " (for " + dinners.join(", ") + ")"));
+  for (const [name, dishes] of componentsUsed(plan)) {
+    list.appendChild(el("li", null, name + " (for " + dishes.join(", ") + ")"));
   }
-  for (const recipe of plan) {
-    if (recipe && recipe.ahead) {
-      list.appendChild(el("li", null, recipe.ahead + " (" + recipe.name + ")"));
+  for (const meal of plan) {
+    for (const dish of dishesOf(meal)) {
+      if (dish.ahead) {
+        list.appendChild(el("li", null, dish.ahead + " (" + dish.name + ")"));
+      }
     }
   }
   document.getElementById("ahead-section").hidden = list.children.length === 0;
@@ -326,13 +383,12 @@ function renderAhead(plan) {
 
 function renderGroceries(plan) {
   const byItem = new Map();
-  for (const recipe of plan) {
-    if (!recipe) {
-      continue;
-    }
-    for (const ingredient of recipe.ingredients) {
-      if (!ingredient.component) {
-        addGroceryLine(byItem, ingredient, recipe.name);
+  for (const meal of plan) {
+    for (const dish of dishesOf(meal)) {
+      for (const ingredient of dish.ingredients) {
+        if (!ingredient.component) {
+          addGroceryLine(byItem, ingredient, dish.name);
+        }
       }
     }
   }
@@ -366,24 +422,31 @@ function renderGroceries(plan) {
   }
 }
 
+function warn(container, message) {
+  container.appendChild(el("div", "warning", message));
+}
+
 function renderWarnings() {
   const container = document.getElementById("warnings");
   container.replaceChildren();
-  const all = RECIPES.concat(COMPONENTS);
-  for (const recipe of all) {
-    for (const ingredient of recipe.ingredients) {
+  const all = RECIPES.concat(COMPONENTS, SIDES);
+  for (const dish of all) {
+    for (const ingredient of dish.ingredients) {
       if (ingredient.component) {
         if (!findComponent(ingredient.component)) {
-          container.appendChild(
-            el("div", "warning", 'Unknown component "' + ingredient.component + '" in ' + recipe.name)
-          );
+          warn(container, 'Unknown component "' + ingredient.component + '" in ' + dish.name);
         }
         continue;
       }
       if (!INGREDIENTS[ingredient.item]) {
-        container.appendChild(
-          el("div", "warning", 'Unknown ingredient "' + ingredient.item + '" in ' + recipe.name)
-        );
+        warn(container, 'Unknown ingredient "' + ingredient.item + '" in ' + dish.name);
+      }
+    }
+  }
+  for (const recipe of RECIPES) {
+    for (const name of recipe.sides || []) {
+      if (!findSide(name)) {
+        warn(container, 'Unknown side "' + name + '" in ' + recipe.name);
       }
     }
   }

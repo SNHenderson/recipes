@@ -151,6 +151,14 @@ select {
   color: var(--accent);
 }
 
+.side-name {
+  color: var(--muted);
+}
+
+.side-name a {
+  color: var(--accent);
+}
+
 .empty {
   color: var(--muted);
   font-style: italic;

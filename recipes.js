@@ -28,6 +28,8 @@ const COMPONENTS = [
   },
 ];
 
+const SIDES = [];
+
 const RECIPES = [
   {
     name: "Sheet pan brats, apples, and cabbage",
