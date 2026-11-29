@@ -231,7 +231,7 @@ const RECIPES = [
       { item: "boneless chicken thighs", qty: "seasoned and seared" },
       { item: "hummus", qty: "premade" },
       { item: "white rice" },
-      { item: "spinach", leftover: true },
+      { item: "spinach", qty: "fresh or frozen chopped", optional: true },
       { item: "english cucumber" },
       { item: "cherry tomatoes" },
       { item: "olives" },
