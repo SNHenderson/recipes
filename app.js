@@ -6,7 +6,7 @@ const WEIGHTS = {
   fastMismatch: -1,
 };
 const KNOWN_INGREDIENTS = new Set(INGREDIENTS);
-const TOP_N = 20;
+const CANDIDATE_WEEKS = 30;
 const TARGET_SERVINGS = 6;
 const NUMBER_WORDS = {
   one: 1,
@@ -105,51 +105,43 @@ function optionsFor(night, season) {
   return options;
 }
 
-function enumeratePlans(season) {
-  const optionLists = nights.map(function (night) {
-    return optionsFor(night, season);
-  });
-  const plans = [];
+function randomItem(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
 
-  function build(index, chosen) {
-    if (index === nights.length) {
-      plans.push(chosen.slice());
-      return;
-    }
-    const usedRecipes = new Set();
-    const usedFamilies = new Set();
-    const usedSides = new Set();
-    for (const meal of chosen) {
-      if (!meal) {
-        continue;
-      }
-      usedRecipes.add(meal.recipe);
-      usedFamilies.add(meal.recipe.family);
-      if (meal.side) {
-        usedSides.add(meal.side);
-      }
-    }
-    const options = optionLists[index].filter(function (meal) {
-      if (usedRecipes.has(meal.recipe) || usedFamilies.has(meal.recipe.family)) {
+function randomWeek(optionLists) {
+  const chosen = [];
+  const usedFamilies = new Set();
+  const usedSides = new Set();
+  for (const options of optionLists) {
+    const open = options.filter(function (meal) {
+      if (usedFamilies.has(meal.recipe.family)) {
         return false;
       }
       return !(meal.side && usedSides.has(meal.side));
     });
-    if (options.length === 0) {
+    if (open.length === 0) {
       chosen.push(null);
-      build(index + 1, chosen);
-      chosen.pop();
-      return;
+      continue;
     }
-    for (const meal of options) {
-      chosen.push(meal);
-      build(index + 1, chosen);
-      chosen.pop();
+    const family = randomItem(Array.from(new Set(open.map(function (meal) {
+      return meal.recipe.family;
+    }))));
+    const recipe = randomItem(Array.from(new Set(open.filter(function (meal) {
+      return meal.recipe.family === family;
+    }).map(function (meal) {
+      return meal.recipe;
+    }))));
+    const meal = randomItem(open.filter(function (option) {
+      return option.recipe === recipe;
+    }));
+    chosen.push(meal);
+    usedFamilies.add(family);
+    if (meal.side) {
+      usedSides.add(meal.side);
     }
   }
-
-  build(0, []);
-  return plans;
+  return chosen;
 }
 
 function requiredItems(dish) {
@@ -301,36 +293,21 @@ function scorePlan(plan) {
 }
 
 function pickPlan() {
-  const scored = enumeratePlans(currentSeason()).map(function (plan) {
-    return { plan: plan, score: scorePlan(plan) };
+  const season = currentSeason();
+  const optionLists = nights.map(function (night) {
+    return optionsFor(night, season);
   });
-  scored.sort(function (a, b) {
-    return b.score - a.score;
-  });
-  if (scored.length === 0) {
-    return nights.map(function () {
-      return null;
-    });
-  }
-  const cutoff = scored[Math.min(TOP_N, scored.length) - 1].score;
-  const top = scored.filter(function (entry) {
-    return entry.score >= cutoff;
-  });
-  const lowest = cutoff;
-  const weights = top.map(function (entry) {
-    return entry.score - lowest + 1;
-  });
-  const total = weights.reduce(function (sum, weight) {
-    return sum + weight;
-  }, 0);
-  let roll = Math.random() * total;
-  for (let i = 0; i < top.length; i++) {
-    roll -= weights[i];
-    if (roll < 0) {
-      return top[i].plan;
+  let best = null;
+  let bestScore = -Infinity;
+  for (let i = 0; i < CANDIDATE_WEEKS; i++) {
+    const plan = randomWeek(optionLists);
+    const score = scorePlan(plan);
+    if (score > bestScore) {
+      best = plan;
+      bestScore = score;
     }
   }
-  return top[0].plan;
+  return best;
 }
 
 function multiplierFor(dish) {
