@@ -177,6 +177,11 @@ select {
   background: var(--border);
 }
 
+.tag.scale {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
 .tag.shared {
   background: var(--herb);
   color: #FFFFFF;

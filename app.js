@@ -7,6 +7,23 @@ const WEIGHTS = {
 };
 const KNOWN_INGREDIENTS = new Set(INGREDIENTS);
 const TOP_N = 20;
+const TARGET_SERVINGS = 6;
+const NUMBER_WORDS = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+};
+const FRACTION_DENOMINATORS = [2, 3, 4, 8];
+const UNSCALABLE_QTY = /for serving|as required|as needed|to taste|for garnish|for cooking|store-bought|premade/i;
 
 const nights = [
   { day: "Mon", cook: "wife", length: "long", company: false },
@@ -274,6 +291,96 @@ function pickPlan() {
   return top[0].plan;
 }
 
+function multiplierFor(dish) {
+  if (!dish.serves) {
+    return 1;
+  }
+  const raw = TARGET_SERVINGS / dish.serves;
+  return Math.max(0.5, Math.round(raw * 2) / 2);
+}
+
+function formatNumber(value) {
+  if (value >= 20) {
+    return String(Math.round(value));
+  }
+  const whole = Math.floor(value);
+  const fraction = value - whole;
+  const options = [
+    { value: 0, text: "" },
+    { value: 1 / 8, text: "1/8" },
+    { value: 1 / 4, text: "1/4" },
+    { value: 1 / 3, text: "1/3" },
+    { value: 3 / 8, text: "3/8" },
+    { value: 1 / 2, text: "1/2" },
+    { value: 2 / 3, text: "2/3" },
+    { value: 3 / 4, text: "3/4" },
+    { value: 1, text: "" },
+  ];
+  let best = options[0];
+  for (const option of options) {
+    if (Math.abs(option.value - fraction) < Math.abs(best.value - fraction)) {
+      best = option;
+    }
+  }
+  if (Math.abs(best.value - fraction) > 0.05) {
+    return String(Math.round(value * 10) / 10);
+  }
+  const wholePart = best.value === 1 ? whole + 1 : whole;
+  if (best.text === "") {
+    return String(wholePart);
+  }
+  if (wholePart === 0) {
+    return best.text;
+  }
+  return wholePart + " " + best.text;
+}
+
+function parseAmount(token) {
+  const mixed = token.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (mixed) {
+    return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]);
+  }
+  const fraction = token.match(/^(\d+)\/(\d+)$/);
+  if (fraction) {
+    return Number(fraction[1]) / Number(fraction[2]);
+  }
+  return Number(token);
+}
+
+function isScalableToken(token) {
+  const parts = token.match(/(\d+)\/(\d+)$/);
+  if (!parts) {
+    return true;
+  }
+  return FRACTION_DENOMINATORS.includes(Number(parts[2]));
+}
+
+function scaleQty(qty, factor) {
+  if (factor === 1) {
+    return qty;
+  }
+  let changed = false;
+  let text = qty.replace(/\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?/g, function (token, offset, whole) {
+    const after = whole.slice(offset + token.length);
+    if (/^-[a-zA-Z]/.test(after)) {
+      return token;
+    }
+    if (!isScalableToken(token)) {
+      return token;
+    }
+    changed = true;
+    return formatNumber(parseAmount(token) * factor);
+  });
+  text = text.replace(/^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i, function (word) {
+    changed = true;
+    return formatNumber(NUMBER_WORDS[word.toLowerCase()] * factor);
+  });
+  if (changed || UNSCALABLE_QTY.test(qty)) {
+    return text;
+  }
+  return qty + " ×" + formatNumber(factor);
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) {
@@ -375,6 +482,10 @@ function renderNight(night, meal, usage) {
 
   const tags = el("div", "tags");
   tags.appendChild(el("span", "tag", meal.recipe.fast ? "Fast" : "Long"));
+  const factor = multiplierFor(meal.recipe);
+  if (factor !== 1) {
+    tags.appendChild(el("span", "tag scale", "Make ×" + formatNumber(factor)));
+  }
   for (const label of sharedLabels(meal, usage)) {
     tags.appendChild(el("span", "tag shared", label));
   }
@@ -404,13 +515,13 @@ function componentsUsed(plan) {
   return used;
 }
 
-function addGroceryLine(byItem, ingredient, label) {
+function addGroceryLine(byItem, ingredient, label, factor) {
   if (!byItem.has(ingredient.item)) {
     byItem.set(ingredient.item, []);
   }
   let line = "";
   if (ingredient.qty) {
-    line = ingredient.qty + " ";
+    line = scaleQty(ingredient.qty, factor) + " ";
   }
   line = line + "(" + label + ")";
   if (ingredient.optional) {
@@ -441,7 +552,7 @@ function renderGroceries(plan) {
     for (const dish of dishesOf(meal)) {
       for (const ingredient of dish.ingredients) {
         if (!ingredient.component) {
-          addGroceryLine(byItem, ingredient, dish.name);
+          addGroceryLine(byItem, ingredient, dish.name, multiplierFor(dish));
         }
       }
     }
@@ -452,7 +563,7 @@ function renderGroceries(plan) {
       continue;
     }
     for (const ingredient of component.ingredients) {
-      addGroceryLine(byItem, ingredient, component.name);
+      addGroceryLine(byItem, ingredient, component.name, 1);
     }
   }
   const items = Array.from(byItem.keys());

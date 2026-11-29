@@ -142,6 +142,7 @@ const RECIPES = [
   },
   {
     name: "BLT",
+    serves: 1,
     cook: "me",
     family: "sandwich",
     season: "summer",
@@ -149,11 +150,11 @@ const RECIPES = [
     scales: true,
     source: "https://www.seriouseats.com/ultimate-blt-sandwich-bacon-lettuce-tomato-recipe",
     ingredients: [
-      { item: "bacon", qty: "3 strips thick-cut, naturally cured (per sandwich)" },
-      { item: "sandwich bread", qty: "2 slices, such as shokupan (per sandwich)" },
-      { item: "mayonnaise", qty: "2 tablespoons (per sandwich)" },
-      { item: "lettuce", qty: "1 1/2 cups finely shredded iceberg (per sandwich)", leftover: true },
-      { item: "tomato", qty: "4 thick slices (per sandwich)" },
+      { item: "bacon", qty: "3 strips thick-cut, naturally cured" },
+      { item: "sandwich bread", qty: "2 slices, such as shokupan" },
+      { item: "mayonnaise", qty: "2 tablespoons" },
+      { item: "lettuce", qty: "1 1/2 cups finely shredded iceberg", leftover: true },
+      { item: "tomato", qty: "4 thick slices" },
       { item: "coarse sea salt" },
       { item: "black pepper" },
     ],
@@ -259,6 +260,7 @@ const RECIPES = [
   },
   {
     name: "Pancakes",
+    serves: 6,
     cook: "me",
     family: "breakfast",
     season: "year_round",
@@ -279,6 +281,7 @@ const RECIPES = [
   },
   {
     name: "Migas (shortcut)",
+    serves: 4,
     cook: "me",
     family: "breakfast",
     season: "year_round",
@@ -303,6 +306,7 @@ const RECIPES = [
   },
   {
     name: "Shakshuka",
+    serves: 6,
     cook: "me",
     family: "breakfast",
     season: "year_round",
@@ -359,6 +363,7 @@ const RECIPES = [
   },
   {
     name: "Palak paneer",
+    serves: 4,
     cook: "me",
     family: "curry",
     season: "year_round",
@@ -388,6 +393,7 @@ const RECIPES = [
   },
   {
     name: "Dal tadka",
+    serves: 4,
     cook: "me",
     family: "curry",
     season: "year_round",
@@ -417,6 +423,7 @@ const RECIPES = [
   },
   {
     name: "Chana masala",
+    serves: 2,
     cook: "me",
     family: "curry",
     season: "year_round",
@@ -424,7 +431,7 @@ const RECIPES = [
     scales: true,
     source: "https://www.seriouseats.com/chana-masala-recipe-8665080",
     ingredients: [
-      { item: "canned chickpeas", qty: "one 15.5-ounce can, drained, liquid reserved" },
+      { item: "canned chickpeas", qty: "1 (15.5-ounce) can, drained, liquid reserved" },
       { item: "baking soda", qty: "1/2 teaspoon (only if chickpeas contain calcium chloride)" },
       { item: "butter", qty: "1 tablespoon unsalted" },
       { item: "ginger", qty: "1/2 teaspoon grated (or paste)" },
@@ -471,6 +478,7 @@ const RECIPES = [
   },
   {
     name: "Kerala fish curry",
+    serves: 4,
     cook: "me",
     family: "curry",
     season: "year_round",
@@ -512,6 +520,7 @@ const RECIPES = [
   },
   {
     name: "Dan dan noodles",
+    serves: 4,
     cook: "me",
     family: "noodles",
     season: "year_round",
@@ -539,6 +548,7 @@ const RECIPES = [
   },
   {
     name: "Shaxian peanut sauce noodles",
+    serves: 1,
     cook: "me",
     family: "noodles",
     season: "year_round",
@@ -550,9 +560,9 @@ const RECIPES = [
       { component: "Shaxian peanut sauce" },
       { component: "Scallion lard" },
       { component: "Seasoned soy sauce" },
-      { item: "wheat noodles", qty: "60g dried per plate (alkaline preferred)" },
-      { item: "salt", qty: "1/8 tsp per plate" },
-      { item: "msg", qty: "1/4 tsp per plate" },
+      { item: "wheat noodles", qty: "60g dried (alkaline preferred)" },
+      { item: "salt", qty: "1/8 tsp" },
+      { item: "msg", qty: "1/4 tsp" },
       { item: "scallions", qty: "sliced, to top", leftover: true },
     ],
   },
