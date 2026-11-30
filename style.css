@@ -92,6 +92,37 @@ main {
   padding: 16px;
 }
 
+button.secondary {
+  background: var(--card);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+button.secondary:hover {
+  background: var(--border);
+}
+
+.controls {
+  flex-wrap: wrap;
+}
+
+.memory-status {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.share-url {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 6px 8px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+}
+
 .warning {
   padding: 10px 14px;
   margin-bottom: 12px;

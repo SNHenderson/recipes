@@ -14,6 +14,8 @@ const WILDCARDS = {
   "green beans or broccoli": ["green beans", "broccoli"],
 };
 const CANDIDATE_WEEKS = 30;
+const MEMORY_WEEKS = 2;
+const SAVED_WEEKS_KEY = "weeknight-planner.saved-weeks";
 const TARGET_SERVINGS = 6;
 const NUMBER_WORDS = {
   one: 1,
@@ -385,10 +387,98 @@ function scorePlan(plan) {
   return score;
 }
 
+function readSavedWeeks() {
+  try {
+    const raw = localStorage.getItem(SAVED_WEEKS_KEY);
+    const weeks = raw ? JSON.parse(raw) : [];
+    return Array.isArray(weeks) ? weeks : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function writeSavedWeeks(weeks) {
+  try {
+    localStorage.setItem(SAVED_WEEKS_KEY, JSON.stringify(weeks.slice(0, MEMORY_WEEKS)));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function planNames(plan) {
+  return plan.filter(Boolean).map(function (meal) {
+    return meal.recipe.name;
+  });
+}
+
+function saveWeek(plan) {
+  const names = planNames(plan);
+  const weeks = readSavedWeeks();
+  if (weeks.length > 0 && weeks[0].recipes.join("|") === names.join("|")) {
+    return true;
+  }
+  weeks.unshift({ saved: new Date().toISOString().slice(0, 10), recipes: names });
+  return writeSavedWeeks(weeks);
+}
+
+function recentRecipeNames() {
+  const names = new Set();
+  for (const week of readSavedWeeks()) {
+    for (const name of week.recipes) {
+      names.add(name);
+    }
+  }
+  return names;
+}
+
+function encodePlan(plan) {
+  const nightsData = plan.map(function (meal, index) {
+    return {
+      cook: nights[index].cook,
+      recipe: meal ? meal.recipe.name : null,
+      side: meal && meal.side ? meal.side.name : null,
+    };
+  });
+  return encodeURIComponent(JSON.stringify(nightsData));
+}
+
+function decodePlan(encoded) {
+  try {
+    const nightsData = JSON.parse(decodeURIComponent(encoded));
+    if (!Array.isArray(nightsData) || nightsData.length !== nights.length) {
+      return null;
+    }
+    return nightsData.map(function (entry, index) {
+      if (entry.cook) {
+        nights[index].cook = entry.cook;
+      }
+      const recipe = RECIPES.find(function (candidate) {
+        return candidate.name === entry.recipe;
+      });
+      if (!recipe) {
+        return null;
+      }
+      return { recipe: recipe, side: entry.side ? findSide(entry.side) || null : null };
+    });
+  } catch (error) {
+    return null;
+  }
+}
+
+function shareUrl(plan) {
+  return location.href.split("#")[0] + "#week=" + encodePlan(plan);
+}
+
 function pickPlan() {
   const season = currentSeason();
+  const recent = recentRecipeNames();
   const optionLists = nights.map(function (night) {
-    return optionsFor(night, season);
+    const all = optionsFor(night, season);
+    const fresh = all.filter(function (meal) {
+      return !recent.has(meal.recipe.name);
+    });
+    return fresh.length > 0 ? fresh : all;
   });
   let best = null;
   let bestScore = -Infinity;
@@ -777,11 +867,70 @@ function render() {
   renderGroceries(currentPlan);
 }
 
+function renderMemoryStatus(message) {
+  const weeks = readSavedWeeks();
+  let text = "No saved weeks yet. Tap \"Use this week\" once you've settled on a plan.";
+  if (weeks.length > 0) {
+    text = "Skipping dinners from the last " + weeks.length + " saved week" + (weeks.length === 1 ? "" : "s") + " (latest saved " + weeks[0].saved + ").";
+  }
+  if (message) {
+    text = message + " " + text;
+  }
+  document.getElementById("memory-status").textContent = text;
+}
+
 function regenerate() {
   currentPlan = pickPlan();
+  document.getElementById("share-url").hidden = true;
   render();
+  renderMemoryStatus();
+}
+
+function useWeek() {
+  const saved = saveWeek(currentPlan);
+  renderMemoryStatus(saved ? "Saved this week." : "Couldn't save on this device.");
+}
+
+function copyLink() {
+  const url = shareUrl(currentPlan);
+  const field = document.getElementById("share-url");
+  field.value = url;
+  const showField = function () {
+    field.hidden = false;
+    field.focus();
+    field.select();
+    renderMemoryStatus("Copy the link below.");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function () {
+      renderMemoryStatus("Link copied. Opening it on another phone shows and saves this week there.");
+    }, showField);
+  } else {
+    showField();
+  }
+}
+
+function loadFromLink() {
+  const match = location.hash.match(/^#week=(.+)$/);
+  if (!match) {
+    return false;
+  }
+  const plan = decodePlan(match[1]);
+  if (!plan) {
+    return false;
+  }
+  currentPlan = plan;
+  saveWeek(plan);
+  history.replaceState(null, "", location.href.split("#")[0]);
+  render();
+  renderMemoryStatus("Loaded and saved the shared week.");
+  return true;
 }
 
 document.getElementById("regenerate").addEventListener("click", regenerate);
+document.getElementById("use-week").addEventListener("click", useWeek);
+document.getElementById("copy-link").addEventListener("click", copyLink);
 renderWarnings();
-regenerate();
+if (!loadFromLink()) {
+  regenerate();
+}
