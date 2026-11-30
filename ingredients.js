@@ -95,6 +95,7 @@ const INGREDIENTS = [
   "fresh tender herbs",
   "fresh thyme",
   "frozen dumplings",
+  "fruit",
   "garam masala",
   "garlic",
   "garlic powder",

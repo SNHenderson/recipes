@@ -458,6 +458,7 @@ const RECIPES = [
       { item: "eggs" },
       { item: "bacon" },
       { item: "bread", qty: "for toast" },
+      { item: "fruit" },
     ],
   },
   {
@@ -981,6 +982,7 @@ const RECIPES = [
   },
   {
     name: "Baked feta with tomatoes and navy beans",
+    sides: ["Green salad with lemon vinaigrette", "Kale salad"],
     serves: 4,
     cook: "wife",
     family: "baked feta",
@@ -1366,6 +1368,7 @@ const RECIPES = [
   },
   {
     name: "Tex-Mex turkey meatballs",
+    sides: ["Broccoli, steamed or roasted", "Green salad with lemon vinaigrette", "Kale salad", "Steamed peas"],
     serves: 4,
     cook: "wife",
     family: "meatballs",
@@ -1477,6 +1480,7 @@ const RECIPES = [
   },
   {
     name: "Sriracha shrimp sushi bowls",
+    sides: ["Sichuan dry-fried green beans", "Broccoli, steamed or roasted"],
     serves: 5,
     cook: "wife",
     family: "sushi",
@@ -1575,6 +1579,7 @@ const RECIPES = [
   },
   {
     name: "Turkey pesto focaccia sandwiches",
+    sides: ["Chips", "Vinegar coleslaw"],
     serves: 5,
     cook: "wife",
     family: "sandwich",
@@ -1626,6 +1631,7 @@ const RECIPES = [
   },
   {
     name: "Tomato risotto with frizzled red onions",
+    sides: ["Green salad with lemon vinaigrette", "Romesco green beans"],
     serves: 4,
     cook: "wife",
     family: "risotto",
