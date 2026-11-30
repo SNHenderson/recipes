@@ -1,5 +1,6 @@
 const WEIGHTS = {
   leftoverUsed: 2,
+  flexibleLeftoverUsed: 1,
   leftoverWasted: -1,
   componentShared: 2,
   extraProcessedMeat: -2,
@@ -335,8 +336,10 @@ function scorePlan(plan) {
         continue;
       }
       scored.add(item);
-      if (countIn(summaries, "items", item) >= 2 || claimWildcard(summaries, index, item, spentWildcards)) {
+      if (countIn(summaries, "items", item) >= 2) {
         score += WEIGHTS.leftoverUsed;
+      } else if (claimWildcard(summaries, index, item, spentWildcards)) {
+        score += WEIGHTS.flexibleLeftoverUsed;
       } else {
         score += WEIGHTS.leftoverWasted;
       }
@@ -348,7 +351,7 @@ function scorePlan(plan) {
         continue;
       }
       if (countIn(summaries, "items", item) >= 2) {
-        score += WEIGHTS.leftoverUsed;
+        score += WEIGHTS.flexibleLeftoverUsed;
       } else {
         score += WEIGHTS.leftoverWasted;
       }
