@@ -198,7 +198,7 @@ const SIDES = [
   {
     name: "Kale salad",
     source: "",
-    ingredients: [{ item: "kale" }],
+    ingredients: [{ item: "kale" }, { component: "Lemon vinaigrette" }],
   },
   {
     name: "Steamed peas",
