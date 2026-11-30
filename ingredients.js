@@ -273,7 +273,6 @@ const INGREDIENTS = [
   "tortilla chips",
   "turmeric",
   "tuvar dal",
-  "tzatziki",
   "unflavored gelatin",
   "vanilla extract",
   "wheat bread",
