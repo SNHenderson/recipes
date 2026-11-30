@@ -94,7 +94,6 @@ const INGREDIENTS = [
   "extra virgin olive oil",
   "extra-firm tofu",
   "fennel seeds",
-  "fenugreek seeds",
   "feta",
   "fish sauce",
   "flour tortillas",

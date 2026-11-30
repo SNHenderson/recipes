@@ -27,21 +27,6 @@ const COMPONENTS = [
     ],
   },
   {
-    name: "Madras spice blend",
-    source: "https://www.seriouseats.com/curry-chicken-salad-5214826",
-    ingredients: [
-      { item: "cumin seeds", qty: "1 tablespoon (8g)" },
-      { item: "coriander seeds", qty: "1 tablespoon (5g)" },
-      { item: "fennel seeds", qty: "1/2 teaspoon (2g)" },
-      { item: "fenugreek seeds", qty: "1/2 teaspoon (2g)" },
-      { item: "black pepper", qty: "1/2 teaspoon (2g) whole peppercorns" },
-      { item: "mustard seeds", qty: "1/2 teaspoon (2g) yellow" },
-      { item: "turmeric", qty: "1 tablespoon (8g) ground" },
-      { item: "garlic powder", qty: "1/4 teaspoon (1g)" },
-      { item: "cayenne", qty: "1/8 teaspoon" },
-    ],
-  },
-  {
     name: "Shaxian peanut sauce",
     source: "https://www.youtube.com/watch?v=yvIZ19IN2yY",
     ingredients: [
@@ -862,7 +847,8 @@ const RECIPES = [
     scales: true,
     source: "https://www.seriouseats.com/curry-chicken-salad-5214826",
     ingredients: [
-      { component: "Madras spice blend" },
+      { item: "garam masala", qty: "about 1 1/2 tablespoons, in place of Madras spice blend" },
+      { item: "turmeric", qty: "some" },
       { item: "rotisserie chicken", qty: "about 1 1/2 pounds meat, in place of poached breasts" },
       { item: "mayonnaise", qty: "1/2 cup (112g), preferably Hellmann's" },
       { item: "apricot preserves", qty: "2 tablespoons (38g)" },
