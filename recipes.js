@@ -721,6 +721,9 @@ const RECIPES = [
       { item: "coconut milk" },
       { item: "boneless chicken thighs" },
       { item: "potatoes" },
+      { item: "bell peppers" },
+      { item: "onion" },
+      { item: "green beans or broccoli", qty: "whichever is around" },
     ],
   },
   {

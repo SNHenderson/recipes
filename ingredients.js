@@ -106,6 +106,7 @@ const INGREDIENTS = [
   "gochujang",
   "greek yogurt",
   "green beans",
+  "green beans or broccoli",
   "green chilies",
   "ground beef",
   "ground cardamom",

@@ -9,6 +9,7 @@ const KNOWN_INGREDIENTS = new Set(INGREDIENTS);
 const KNOWN_STAPLES = new Set(STAPLES);
 const WILDCARDS = {
   "fresh tender herbs": ["parsley", "cilantro", "mint", "dill", "basil"],
+  "green beans or broccoli": ["green beans", "broccoli"],
 };
 const CANDIDATE_WEEKS = 30;
 const TARGET_SERVINGS = 6;
