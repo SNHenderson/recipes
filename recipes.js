@@ -236,17 +236,6 @@ const SIDES = [
     ],
   },
   {
-    name: "Arugula salad",
-    source: "https://whattocook.substack.com/p/updated-summer-tomato-galette",
-    ingredients: [
-      { item: "arugula", qty: "4 packed cups", leftover: true },
-      { item: "extra virgin olive oil", qty: "2 tablespoons" },
-      { item: "balsamic vinegar", qty: "1 tablespoon" },
-      { item: "kosher salt" },
-      { item: "black pepper" },
-    ],
-  },
-  {
     name: "Green salad with lemon vinaigrette",
     source: "",
     ingredients: [
@@ -1177,7 +1166,7 @@ const RECIPES = [
   {
     name: "Baked feta with tomatoes and navy beans",
     serves: 4,
-    sides: ["Green salad with lemon vinaigrette", "Kale salad"],
+    sides: ["Green salad with lemon vinaigrette", "Kale salad", "Broccoli, steamed or roasted", "Roasted kale", "Romesco green beans"],
     cook: "wife",
     family: "baked feta",
     season: "year_round",
@@ -1422,7 +1411,7 @@ const RECIPES = [
   {
     name: "Tomato galette",
     serves: 5,
-    sides: ["Arugula salad"],
+    sides: ["Green salad with lemon vinaigrette", "Romesco green beans"],
     cook: "wife",
     family: "galette",
     season: "summer",
@@ -1440,7 +1429,7 @@ const RECIPES = [
       { item: "lemon pepper", qty: "1/4 teaspoon" },
       { item: "cheddar", qty: "1 packed cup shredded sharp" },
       { item: "basil", qty: "3 tablespoons thinly sliced", leftover: true },
-      { item: "goat cheese", qty: "2 ounces crumbled", leftover: true },
+      { item: "cheddar", qty: "2 ounces more shredded, in place of goat cheese" },
     ],
   },
   {
@@ -1771,7 +1760,7 @@ const RECIPES = [
       { item: "apples", qty: "1 red (Honeycrisp or Pink Lady) + 1 green" },
       { item: "spinach", qty: "5 ounces baby" },
       { item: "lemon", qty: "1, in wedges for serving" },
-      { item: "parmigiano reggiano", qty: "a little, or goat cheese or feta", optional: true },
+      { item: "parmigiano reggiano", qty: "a little, or feta", optional: true },
     ],
   },
   {
