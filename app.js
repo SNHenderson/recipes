@@ -442,20 +442,45 @@ function recentRecipeNames() {
   return names;
 }
 
-function encodePlan(plan) {
-  const nightsData = plan.map(function (meal, index) {
-    return {
-      cook: nights[index].cook,
-      recipe: meal ? meal.recipe.name : null,
-      side: meal && meal.side ? meal.side.name : null,
-    };
+function toBase64Url(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(encoded) {
+  const padded = encoded.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((encoded.length + 3) % 4);
+  const binary = atob(padded);
+  const bytes = Uint8Array.from(binary, function (char) {
+    return char.charCodeAt(0);
   });
-  return encodeURIComponent(JSON.stringify(nightsData));
+  return new TextDecoder().decode(bytes);
+}
+
+function encodePlan(plan) {
+  const parts = plan.map(function (meal, index) {
+    return [
+      nights[index].cook === "wife" ? "w" : "m",
+      meal ? meal.recipe.name : "",
+      meal && meal.side ? meal.side.name : "",
+    ].join("~");
+  });
+  return toBase64Url(parts.join("|"));
+}
+
+function parseCompactPlan(encoded) {
+  return fromBase64Url(encoded).split("|").map(function (part) {
+    const fields = part.split("~");
+    return { cook: fields[0] === "w" ? "wife" : "me", recipe: fields[1] || null, side: fields[2] || null };
+  });
 }
 
 function decodePlan(encoded) {
   try {
-    const nightsData = JSON.parse(decodeURIComponent(encoded));
+    const nightsData = encoded.startsWith("%5B") ? JSON.parse(decodeURIComponent(encoded)) : parseCompactPlan(encoded);
     if (!Array.isArray(nightsData) || nightsData.length !== nights.length) {
       return null;
     }
