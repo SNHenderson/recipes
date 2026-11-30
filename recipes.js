@@ -144,15 +144,71 @@ const SIDES = [
     ],
   },
   {
-    name: "Easy roasted broccoli",
+    name: "Broccoli, steamed or roasted",
     serves: 4,
     source: "https://www.seriouseats.com/easy-roasted-broccoli-recipe",
     ingredients: [
-      { item: "broccoli", qty: "1 head (about 1 pound florets)" },
-      { item: "extra virgin olive oil", qty: "3 tablespoons" },
+      { item: "broccoli", qty: "1 head (about 1 pound florets); steam 6 minutes in the microwave or roast" },
+      { item: "extra virgin olive oil", qty: "3 tablespoons, if roasting" },
       { item: "kosher salt" },
       { item: "black pepper" },
     ],
+  },
+  {
+    name: "Sichuan dry-fried green beans",
+    serves: 6,
+    source: "https://www.seriouseats.com/sichuan-dry-fried-green-bean-broiled-food-lab-recipe",
+    ingredients: [
+      { item: "sichuan peppercorns", qty: "1 teaspoon toasted whole" },
+      { item: "oil", qty: "3 tablespoons vegetable or canola" },
+      { item: "dried chilies", qty: "6 small hot (such as árbol)" },
+      { item: "garlic", qty: "4 medium cloves" },
+      { item: "ginger", qty: "1 tablespoon minced" },
+      { item: "scallions", qty: "3, white and pale green parts", leftover: true },
+      { item: "sichuan preserved mustard stems", qty: "3 tablespoons finely minced" },
+      { item: "green beans", qty: "1 pound" },
+      { item: "kosher salt" },
+      { item: "black pepper", qty: "white or black" },
+      { item: "sugar", qty: "2 teaspoons" },
+    ],
+  },
+  {
+    name: "Romesco green beans",
+    serves: 6,
+    season: "summer",
+    source: "https://www.seriouseats.com/dry-fried-green-beans-with-romesco-sauce",
+    ingredients: [
+      { item: "green beans", qty: "1 pound (450g)" },
+      { item: "extra virgin olive oil", qty: "1 tablespoon, plus more for drizzling" },
+      { item: "kosher salt" },
+      { item: "romesco sauce", qty: "1/3 cup (70g)" },
+      { item: "parsley", qty: "1/2 cup roughly chopped (about 1 1/2 ounces)", leftover: true },
+    ],
+  },
+  {
+    name: "Roasted brussels sprouts",
+    source: "",
+    ingredients: [{ item: "brussels sprouts" }, { item: "extra virgin olive oil" }, { item: "kosher salt" }, { item: "black pepper" }],
+  },
+  {
+    name: "Roasted kale",
+    source: "",
+    ingredients: [{ item: "kale" }, { item: "extra virgin olive oil" }, { item: "kosher salt" }],
+  },
+  {
+    name: "Kale salad",
+    source: "",
+    ingredients: [{ item: "kale" }],
+  },
+  {
+    name: "Steamed peas",
+    source: "",
+    ingredients: [{ item: "peas", qty: "frozen" }],
+  },
+  {
+    name: "Roasted carrots",
+    source: "",
+    ingredients: [{ item: "carrot" }, { item: "extra virgin olive oil" }, { item: "kosher salt" }],
   },
   {
     name: "Arugula salad",
@@ -668,7 +724,7 @@ const RECIPES = [
   },
   {
     name: "Pesto pasta",
-    sides: ["Easy roasted broccoli", "Green salad with lemon vinaigrette"],
+    sides: ["Broccoli, steamed or roasted", "Green salad with lemon vinaigrette", "Kale salad", "Romesco green beans"],
     serves: 6,
     cook: "me",
     family: "pasta",
@@ -688,7 +744,7 @@ const RECIPES = [
   },
   {
     name: "Spaghetti",
-    sides: ["Easy roasted broccoli", "Green salad with lemon vinaigrette"],
+    sides: ["Broccoli, steamed or roasted", "Green salad with lemon vinaigrette", "Kale salad", "Romesco green beans"],
     serves: 4,
     cook: "me",
     family: "pasta",
@@ -814,7 +870,7 @@ const RECIPES = [
   },
   {
     name: "Dan dan noodles",
-    sides: ["Smashed cucumber", "Blanched baby bok choy", "Julienned cucumber and carrot"],
+    sides: ["Smashed cucumber", "Blanched baby bok choy", "Julienned cucumber and carrot", "Sichuan dry-fried green beans"],
     serves: 4,
     cook: "me",
     family: "noodles",
@@ -843,7 +899,7 @@ const RECIPES = [
   },
   {
     name: "Shaxian peanut sauce noodles",
-    sides: ["Smashed cucumber", "Blanched baby bok choy"],
+    sides: ["Smashed cucumber", "Blanched baby bok choy", "Sichuan dry-fried green beans"],
     serves: 1,
     cook: "me",
     family: "noodles",
@@ -864,7 +920,7 @@ const RECIPES = [
   },
   {
     name: "Zha jiang noodles",
-    sides: ["Smashed cucumber", "Blanched baby bok choy", "Julienned cucumber and carrot", "Blanched bean sprouts", "Julienned napa cabbage"],
+    sides: ["Smashed cucumber", "Blanched baby bok choy", "Julienned cucumber and carrot", "Blanched bean sprouts", "Julienned napa cabbage", "Sichuan dry-fried green beans"],
     cook: "me",
     family: "noodles",
     season: "year_round",
@@ -903,6 +959,7 @@ const RECIPES = [
   },
   {
     name: "Dragon noodles",
+    sides: ["Sichuan dry-fried green beans", "Broccoli, steamed or roasted"],
     serves: 2,
     cook: "wife",
     family: "noodles",
@@ -946,6 +1003,7 @@ const RECIPES = [
   },
   {
     name: "Roast chicken with potatoes",
+    sides: ["Broccoli, steamed or roasted", "Roasted brussels sprouts", "Green salad with lemon vinaigrette", "Roasted carrots", "Roasted kale"],
     serves: 4,
     cook: "wife",
     family: "roast chicken",
@@ -1036,6 +1094,7 @@ const RECIPES = [
   },
   {
     name: "Skillet mac and cheese",
+    sides: ["Broccoli, steamed or roasted", "Steamed peas", "Green salad with lemon vinaigrette", "Roasted brussels sprouts"],
     serves: 4,
     cook: "wife",
     family: "pasta",
@@ -1084,6 +1143,7 @@ const RECIPES = [
   },
   {
     name: "Frittata",
+    sides: ["Green salad with lemon vinaigrette", "Kale salad"],
     serves: 8,
     cook: "wife",
     family: "frittata",
@@ -1112,6 +1172,7 @@ const RECIPES = [
   },
   {
     name: "Meatloaf",
+    sides: ["Broccoli, steamed or roasted", "Green salad with lemon vinaigrette", "Roasted brussels sprouts", "Steamed peas"],
     serves: 5,
     cook: "wife",
     family: "meatloaf",
@@ -1187,6 +1248,7 @@ const RECIPES = [
   },
   {
     name: "Kids' menu enchiladas",
+    sides: ["Steamed peas", "Broccoli, steamed or roasted"],
     serves: 4,
     cook: "wife",
     family: "enchiladas",
@@ -1234,6 +1296,7 @@ const RECIPES = [
   },
   {
     name: "Salumi butter rigatoni",
+    sides: ["Green salad with lemon vinaigrette", "Broccoli, steamed or roasted", "Roasted kale", "Romesco green beans"],
     serves: 4,
     cook: "wife",
     family: "pasta",
@@ -1254,6 +1317,7 @@ const RECIPES = [
   },
   {
     name: "Sticky chicken with pickled vegetables",
+    sides: ["Sichuan dry-fried green beans", "Broccoli, steamed or roasted"],
     serves: 4,
     cook: "wife",
     family: "sticky chicken",
@@ -1436,6 +1500,7 @@ const RECIPES = [
   },
   {
     name: "Cheesy chicken and kimchi rice",
+    sides: ["Sichuan dry-fried green beans", "Broccoli, steamed or roasted"],
     serves: 4,
     cook: "wife",
     family: "kimchi rice",
@@ -1536,6 +1601,7 @@ const RECIPES = [
   },
   {
     name: "Old-school baked ziti",
+    sides: ["Green salad with lemon vinaigrette", "Kale salad"],
     cook: "wife",
     family: "pasta",
     season: "year_round",
@@ -1584,6 +1650,7 @@ const RECIPES = [
   },
   {
     name: "Baked dumplings",
+    sides: ["Sichuan dry-fried green beans", "Broccoli, steamed or roasted"],
     serves: 4,
     cook: "wife",
     family: "dumplings",
