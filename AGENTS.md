@@ -97,6 +97,7 @@ Existing vegetable sides to reuse: broccoli (steamed or roasted), Sichuan dry-fr
 ### 6. Register names, validate, commit
 
 1. Add any new `item` names to `INGREDIENTS`, keeping it sorted. Add true pantry items to `STAPLES` (display only, since staples show in a collapsed "check you have" section).
+   Put each new item in its store section in `CATEGORIES` (PRODUCE, DAIRY/FRIDGE, MEAT, FROZEN, ASIAN MARKET, INDIAN MARKET). Anything not listed shows under DRY/CANNED GOODS. Meat and seafood placement matters: a dinner counts as vegetarian when none of its required items are in MEAT or the `SEAFOOD` set in `app.js`.
 2. Run the checks. All three must pass:
 
 ```sh
@@ -135,5 +136,6 @@ console.log(bad.length?bad:"ok");pickPlan();`,ctx);'
 | A component shared by 2 dinners | +2 |
 | Fast or long recipe matches the night | ±1 |
 | Each processed-meat dinner beyond the first | −2 |
+| 2+ vegetarian dinners on non-busy nights | +3 |
 
 The planner generates 30 random weeks (one per family, families weighted by the square root of their size, skipping dinners from the last 2 weeks saved with "Use this week") and keeps the best-scoring one.

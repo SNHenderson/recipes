@@ -4,6 +4,7 @@ const WEIGHTS = {
   leftoverWasted: -1,
   componentShared: 2,
   extraProcessedMeat: -2,
+  twoVegetarian: 3,
   fastMatch: 1,
   fastMismatch: -1,
 };
@@ -14,6 +15,8 @@ const WILDCARDS = {
   "green beans or broccoli": ["green beans", "broccoli"],
 };
 const CANDIDATE_WEEKS = 30;
+const CATEGORY_ORDER = ["PRODUCE", "DAIRY/FRIDGE", "MEAT", "FROZEN", "DRY/CANNED GOODS", "ASIAN MARKET", "INDIAN MARKET"];
+const SEAFOOD = new Set(["salmon filets", "shrimp", "white fish", "canned chopped clams", "smoked salmon"]);
 const MEMORY_WEEKS = 2;
 const SAVED_WEEKS_KEY = "weeknight-planner.saved-weeks";
 const TARGET_SERVINGS = 6;
@@ -374,6 +377,12 @@ function scorePlan(plan) {
   if (processedCount > 1) {
     score += WEIGHTS.extraProcessedMeat * (processedCount - 1);
   }
+  const vegetarianCount = plan.filter(function (meal, index) {
+    return meal && !nights[index].busy && isVegetarian(meal);
+  }).length;
+  if (vegetarianCount >= 2) {
+    score += WEIGHTS.twoVegetarian;
+  }
   plan.forEach(function (meal, index) {
     if (!meal) {
       return;
@@ -470,16 +479,75 @@ function shareUrl(plan) {
   return location.href.split("#")[0] + "#week=" + encodePlan(plan);
 }
 
-function pickPlan() {
+const vegetarianCache = new WeakMap();
+
+function isVegetarian(meal) {
+  if (vegetarianCache.has(meal)) {
+    return vegetarianCache.get(meal);
+  }
+  const summary = mealSummary(meal);
+  const meatless = !Array.from(summary.items).some(function (item) {
+    return categoryOf(item) === "MEAT" || SEAFOOD.has(item);
+  });
+  vegetarianCache.set(meal, meatless);
+  return meatless;
+}
+
+function nightOptionLists() {
   const season = currentSeason();
   const recent = recentRecipeNames();
-  const optionLists = nights.map(function (night) {
+  return nights.map(function (night) {
     const all = optionsFor(night, season);
     const fresh = all.filter(function (meal) {
       return !recent.has(meal.recipe.name);
     });
     return fresh.length > 0 ? fresh : all;
   });
+}
+
+function swapNight(index) {
+  const options = nightOptionLists()[index];
+  const otherFamilies = new Set();
+  const otherSides = new Set();
+  currentPlan.forEach(function (meal, other) {
+    if (meal && other !== index) {
+      otherFamilies.add(meal.recipe.family);
+      if (meal.side) {
+        otherSides.add(meal.side);
+      }
+    }
+  });
+  const current = currentPlan[index];
+  const candidates = options.filter(function (meal) {
+    if (current && meal.recipe === current.recipe) {
+      return false;
+    }
+    if (otherFamilies.has(meal.recipe.family)) {
+      return false;
+    }
+    return !(meal.side && otherSides.has(meal.side));
+  });
+  if (candidates.length === 0) {
+    return;
+  }
+  let best = null;
+  let bestScore = -Infinity;
+  for (let i = 0; i < CANDIDATE_WEEKS; i++) {
+    const plan = currentPlan.slice();
+    plan[index] = randomItem(candidates);
+    const score = scorePlan(plan);
+    if (score > bestScore) {
+      best = plan;
+      bestScore = score;
+    }
+  }
+  currentPlan = best;
+  document.getElementById("share-url").hidden = true;
+  render();
+}
+
+function pickPlan() {
+  const optionLists = nightOptionLists();
   let best = null;
   let bestScore = -Infinity;
   for (let i = 0; i < CANDIDATE_WEEKS; i++) {
@@ -666,6 +734,12 @@ function renderNight(night, meal, usage) {
     return card;
   }
 
+  const swap = el("button", "swap secondary", "Swap");
+  swap.type = "button";
+  swap.addEventListener("click", function () {
+    swapNight(nights.indexOf(night));
+  });
+  settings.appendChild(swap);
   card.appendChild(dishName(meal.recipe, "recipe-name"));
   if (meal.side) {
     const side = dishName(meal.side, "side-name");
@@ -739,15 +813,33 @@ function groceryRow(item, lines) {
   return row;
 }
 
+function categoryOf(item) {
+  for (const [category, items] of Object.entries(CATEGORIES)) {
+    if (items.includes(item)) {
+      return category;
+    }
+  }
+  return "DRY/CANNED GOODS";
+}
+
 function grocerySection(title, rows, className) {
   const wrapper = el(className === "staples" ? "details" : "div", "grocery-section " + className);
   const heading = el(className === "staples" ? "summary" : "h3", null, title + " (" + rows.length + ")");
   wrapper.appendChild(heading);
-  const list = el("ul");
-  for (const row of rows) {
-    list.appendChild(row);
+  for (const category of CATEGORY_ORDER) {
+    const inCategory = rows.filter(function (row) {
+      return row.category === category;
+    });
+    if (inCategory.length === 0) {
+      continue;
+    }
+    wrapper.appendChild(el("h4", "grocery-category", category));
+    const list = el("ul");
+    for (const row of inCategory) {
+      list.appendChild(row.node);
+    }
+    wrapper.appendChild(list);
   }
-  wrapper.appendChild(list);
   return wrapper;
 }
 
@@ -797,7 +889,7 @@ function renderGroceries(plan) {
   const staples = [];
   for (const item of items) {
     const lines = byItem.get(item);
-    const row = groceryRow(item, lines);
+    const row = { node: groceryRow(item, lines), category: categoryOf(item) };
     if (KNOWN_STAPLES.has(item)) {
       staples.push(row);
     } else if (lines.every(function (line) {
