@@ -1240,7 +1240,6 @@ const RECIPES = [
     fast: true,
     scales: true,
     source: "https://www.youtube.com/watch?v=yvIZ19IN2yY",
-    ahead: "Make extra: component batches are sized for four snack bowls",
     ingredients: [
       { component: "Shaxian peanut sauce" },
       { component: "Scallion lard" },
