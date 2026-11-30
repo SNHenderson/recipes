@@ -731,7 +731,7 @@ function renderNight(night, meal, usage) {
   card.appendChild(settings);
 
   if (!meal) {
-    card.appendChild(el("div", "empty", generated ? "No matching recipe" : "Set up the week, then tap Generate"));
+    card.appendChild(el("div", "empty", generated ? "No matching recipe" : "—"));
     return card;
   }
 
@@ -965,6 +965,9 @@ function renderMemoryStatus(message) {
   let text = "No saved weeks yet. Tap \"Use this week\" once you've settled on a plan.";
   if (weeks.length > 0) {
     text = "Skipping dinners from the last " + weeks.length + " saved week" + (weeks.length === 1 ? "" : "s") + " (latest saved " + weeks[0].saved + ").";
+  }
+  if (!generated) {
+    text = "Set up the week, then tap Generate.";
   }
   if (message) {
     text = message + " " + text;
