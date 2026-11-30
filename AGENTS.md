@@ -138,4 +138,4 @@ console.log(bad.length?bad:"ok");pickPlan();`,ctx);'
 | Each processed-meat dinner beyond the first | −2 |
 | 2+ vegetarian dinners on non-busy nights | +3 |
 
-The planner generates 30 random weeks (one per family, families weighted by the square root of their size, skipping dinners from the last 2 weeks saved with "Use this week") and keeps the best-scoring one.
+Tapping Generate builds 30 random weeks (one per family, families weighted by the square root of their size, skipping dinners from the last 2 weeks saved with "Use this week") and keeps the best-scoring one.

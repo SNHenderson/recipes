@@ -45,6 +45,7 @@ const nights = [
 ];
 
 let currentPlan = [];
+let generated = false;
 
 function currentSeason() {
   const month = new Date().getMonth() + 1;
@@ -100,7 +101,7 @@ function toggle(night, key, labelText) {
   input.checked = night[key];
   input.addEventListener("change", function () {
     night[key] = input.checked;
-    regenerate();
+    render();
   });
   label.appendChild(input);
   label.appendChild(document.createTextNode(" " + labelText));
@@ -706,7 +707,7 @@ function renderNight(night, meal, usage) {
       night.cook,
       function (value) {
         night.cook = value;
-        regenerate();
+        render();
       }
     )
   );
@@ -720,7 +721,7 @@ function renderNight(night, meal, usage) {
         night.length,
         function (value) {
           night.length = value;
-          regenerate();
+          render();
         }
       )
     );
@@ -730,7 +731,7 @@ function renderNight(night, meal, usage) {
   card.appendChild(settings);
 
   if (!meal) {
-    card.appendChild(el("div", "empty", "No matching recipe"));
+    card.appendChild(el("div", "empty", generated ? "No matching recipe" : "Set up the week, then tap Generate"));
     return card;
   }
 
@@ -972,6 +973,7 @@ function renderMemoryStatus(message) {
 }
 
 function regenerate() {
+  generated = true;
   currentPlan = pickPlan();
   document.getElementById("share-url").hidden = true;
   render();
@@ -979,11 +981,19 @@ function regenerate() {
 }
 
 function useWeek() {
+  if (!generated) {
+    renderMemoryStatus("Generate a week first.");
+    return;
+  }
   const saved = saveWeek(currentPlan);
   renderMemoryStatus(saved ? "Saved this week." : "Couldn't save on this device.");
 }
 
 function copyLink() {
+  if (!generated) {
+    renderMemoryStatus("Generate a week first.");
+    return;
+  }
   const url = shareUrl(currentPlan);
   const field = document.getElementById("share-url");
   field.value = url;
@@ -1012,6 +1022,7 @@ function loadFromLink() {
     return false;
   }
   currentPlan = plan;
+  generated = true;
   saveWeek(plan);
   history.replaceState(null, "", location.href.split("#")[0]);
   render();
@@ -1024,5 +1035,9 @@ document.getElementById("use-week").addEventListener("click", useWeek);
 document.getElementById("copy-link").addEventListener("click", copyLink);
 renderWarnings();
 if (!loadFromLink()) {
-  regenerate();
+  currentPlan = nights.map(function () {
+    return null;
+  });
+  render();
+  renderMemoryStatus();
 }
