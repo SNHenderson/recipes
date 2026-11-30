@@ -1,10 +1,8 @@
 const WEIGHTS = {
-  leftoverUsed: 2,
-  flexibleLeftoverUsed: 1,
-  leftoverWasted: -1,
+  wastedDollar: -1,
   componentShared: 2,
   extraProcessedMeat: -2,
-  twoVegetarian: 3,
+  twoVegetarian: 1,
   fastMatch: 1,
   fastMismatch: -1,
 };
@@ -14,7 +12,7 @@ const WILDCARDS = {
   "fresh tender herbs": ["parsley", "cilantro", "mint", "dill", "basil"],
   "green beans or broccoli": ["green beans", "broccoli"],
 };
-const CANDIDATE_WEEKS = 30;
+const PICK_TEMPERATURE = 1;
 const CATEGORY_ORDER = ["PRODUCE", "DAIRY/FRIDGE", "MEAT", "FROZEN", "DRY/CANNED GOODS", "ASIAN MARKET", "INDIAN MARKET"];
 const SEAFOOD = new Set(["salmon filets", "shrimp", "white fish", "canned chopped clams", "smoked salmon"]);
 const MEMORY_WEEKS = 2;
@@ -139,61 +137,66 @@ function optionsFor(night, season) {
   return options;
 }
 
-function randomItem(list) {
-  return list[Math.floor(Math.random() * list.length)];
-}
-
-function pickFamily(recipes) {
-  const sizes = new Map();
-  for (const recipe of recipes) {
-    sizes.set(recipe.family, (sizes.get(recipe.family) || 0) + 1);
-  }
-  let total = 0;
-  for (const size of sizes.values()) {
-    total += Math.sqrt(size);
-  }
-  let roll = Math.random() * total;
-  for (const [family, size] of sizes) {
-    roll -= Math.sqrt(size);
-    if (roll < 0) {
-      return family;
-    }
-  }
-  return recipes[0].family;
-}
-
-function randomWeek(optionLists) {
-  const chosen = [];
-  const usedFamilies = new Set();
-  const usedSides = new Set();
-  for (const options of optionLists) {
-    const open = options.filter(function (meal) {
-      if (usedFamilies.has(meal.recipe.family)) {
-        return false;
+function openMeals(plan, index, options) {
+  const families = new Set();
+  const sides = new Set();
+  plan.forEach(function (meal, other) {
+    if (meal && other !== index) {
+      families.add(meal.recipe.family);
+      if (meal.side) {
+        sides.add(meal.side);
       }
-      return !(meal.side && usedSides.has(meal.side));
-    });
-    if (open.length === 0) {
-      chosen.push(null);
-      continue;
     }
-    const recipes = Array.from(new Set(open.map(function (meal) {
-      return meal.recipe;
-    })));
-    const family = pickFamily(recipes);
-    const recipe = randomItem(recipes.filter(function (option) {
-      return option.family === family;
-    }));
-    const meal = randomItem(open.filter(function (option) {
-      return option.recipe === recipe;
-    }));
-    chosen.push(meal);
-    usedFamilies.add(family);
-    if (meal.side) {
-      usedSides.add(meal.side);
+  });
+  return options.filter(function (meal) {
+    if (families.has(meal.recipe.family)) {
+      return false;
+    }
+    return !(meal.side && sides.has(meal.side));
+  });
+}
+
+function varietyWeights(options) {
+  const familySizes = new Map();
+  const sideCounts = new Map();
+  for (const meal of options) {
+    sideCounts.set(meal.recipe, (sideCounts.get(meal.recipe) || 0) + 1);
+  }
+  for (const recipe of sideCounts.keys()) {
+    familySizes.set(recipe.family, (familySizes.get(recipe.family) || 0) + 1);
+  }
+  return options.map(function (meal) {
+    return 1 / Math.sqrt(familySizes.get(meal.recipe.family)) / sideCounts.get(meal.recipe);
+  });
+}
+
+function chooseMeal(plan, index, candidates) {
+  const base = scorePlan(plan);
+  const variety = varietyWeights(candidates);
+  const weights = candidates.map(function (meal, k) {
+    const trial = plan.slice();
+    trial[index] = meal;
+    return variety[k] * Math.exp((scorePlan(trial) - base) / PICK_TEMPERATURE);
+  });
+  let roll = Math.random() * weights.reduce(function (sum, weight) {
+    return sum + weight;
+  }, 0);
+  for (let k = 0; k < candidates.length; k++) {
+    roll -= weights[k];
+    if (roll < 0) {
+      return candidates[k];
     }
   }
-  return chosen;
+  return candidates[candidates.length - 1];
+}
+
+function shuffled(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
 function requiredItems(dish) {
@@ -238,25 +241,28 @@ function mealSummary(meal) {
   const parts = mealDishes(meal);
   const items = new Set();
   const leftovers = new Set();
+  const uses = [];
+  const unmeasured = new Set();
   for (const dish of parts.dishes) {
+    const factor = COMPONENTS.includes(dish) ? 1 : multiplierFor(dish);
     for (const ingredient of requiredItems(dish)) {
-      if (ingredient.leftover) {
+      if (ingredient.use) {
         leftovers.add(ingredient.item);
+        uses.push({ item: ingredient.item, amount: ingredient.use * factor });
+      } else if (PACKS[ingredient.item]) {
+        unmeasured.add(ingredient.item);
       }
       items.add(ingredient.item);
     }
   }
-  const wildcards = new Set();
   for (const [wildcard, members] of Object.entries(WILDCARDS)) {
-    if (items.has(wildcard)) {
-      wildcards.add(wildcard);
-    } else if (members.some(function (member) {
+    if (members.some(function (member) {
       return items.has(member);
     })) {
       items.add(wildcard);
     }
   }
-  const summary = { items: items, leftovers: leftovers, components: parts.components, wildcards: wildcards };
+  const summary = { items: items, leftovers: leftovers, components: parts.components, uses: uses, unmeasured: unmeasured };
   mealSummaries.set(meal, summary);
   return summary;
 }
@@ -310,20 +316,46 @@ function countIn(summaries, key, item) {
   return count;
 }
 
-function claimWildcard(summaries, ownerIndex, item, spentWildcards) {
-  for (let i = 0; i < summaries.length; i++) {
-    if (i === ownerIndex) {
-      continue;
+function openPack(total) {
+  return Math.ceil(total - 1e-9) - total;
+}
+
+function wastedDollars(summaries) {
+  const totals = new Map();
+  const absorbed = new Set();
+  const flexible = [];
+  for (const summary of summaries) {
+    for (const item of summary.unmeasured) {
+      absorbed.add(item);
     }
-    for (const wildcard of summaries[i].wildcards) {
-      const key = i + ":" + wildcard;
-      if (!spentWildcards.has(key) && WILDCARDS[wildcard].includes(item)) {
-        spentWildcards.add(key);
-        return true;
+    for (const use of summary.uses) {
+      if (WILDCARDS[use.item]) {
+        flexible.push(use);
+      } else {
+        totals.set(use.item, (totals.get(use.item) || 0) + use.amount);
       }
     }
   }
-  return false;
+  for (const use of flexible) {
+    const members = WILDCARDS[use.item];
+    let best = members[0];
+    let bestOpen = 0;
+    for (const member of members) {
+      const open = absorbed.has(member) ? Infinity : totals.has(member) ? openPack(totals.get(member)) : 0;
+      if (open > bestOpen) {
+        best = member;
+        bestOpen = open;
+      }
+    }
+    totals.set(best, (totals.get(best) || 0) + use.amount);
+  }
+  let dollars = 0;
+  for (const [item, total] of totals) {
+    if (!absorbed.has(item) && PACKS[item]) {
+      dollars += openPack(total) * PACKS[item].price;
+    }
+  }
+  return dollars;
 }
 
 function scorePlan(plan) {
@@ -333,36 +365,7 @@ function scorePlan(plan) {
       summaries.push(mealSummary(meal));
     }
   }
-  let score = 0;
-  const scored = new Set();
-  const spentWildcards = new Set();
-  summaries.forEach(function (summary, index) {
-    for (const item of summary.leftovers) {
-      if (scored.has(item) || WILDCARDS[item]) {
-        continue;
-      }
-      scored.add(item);
-      if (countIn(summaries, "items", item) >= 2) {
-        score += WEIGHTS.leftoverUsed;
-      } else if (claimWildcard(summaries, index, item, spentWildcards)) {
-        score += WEIGHTS.flexibleLeftoverUsed;
-      } else {
-        score += WEIGHTS.leftoverWasted;
-      }
-    }
-  });
-  summaries.forEach(function (summary, index) {
-    for (const item of summary.leftovers) {
-      if (!WILDCARDS[item] || spentWildcards.has(index + ":" + item)) {
-        continue;
-      }
-      if (countIn(summaries, "items", item) >= 2) {
-        score += WEIGHTS.flexibleLeftoverUsed;
-      } else {
-        score += WEIGHTS.leftoverWasted;
-      }
-    }
-  });
+  let score = WEIGHTS.wastedDollar * wastedDollars(summaries);
   const sharedComponents = new Set();
   for (const summary of summaries) {
     for (const name of summary.components) {
@@ -532,59 +535,35 @@ function nightOptionLists() {
 }
 
 function swapNight(index) {
-  const options = nightOptionLists()[index];
-  const otherFamilies = new Set();
-  const otherSides = new Set();
-  currentPlan.forEach(function (meal, other) {
-    if (meal && other !== index) {
-      otherFamilies.add(meal.recipe.family);
-      if (meal.side) {
-        otherSides.add(meal.side);
-      }
-    }
-  });
   const current = currentPlan[index];
-  const candidates = options.filter(function (meal) {
-    if (current && meal.recipe === current.recipe) {
-      return false;
-    }
-    if (otherFamilies.has(meal.recipe.family)) {
-      return false;
-    }
-    return !(meal.side && otherSides.has(meal.side));
+  const candidates = openMeals(currentPlan, index, nightOptionLists()[index]).filter(function (meal) {
+    return !(current && meal.recipe === current.recipe);
   });
   if (candidates.length === 0) {
     return;
   }
-  let best = null;
-  let bestScore = -Infinity;
-  for (let i = 0; i < CANDIDATE_WEEKS; i++) {
-    const plan = currentPlan.slice();
-    plan[index] = randomItem(candidates);
-    const score = scorePlan(plan);
-    if (score > bestScore) {
-      best = plan;
-      bestScore = score;
-    }
-  }
-  currentPlan = best;
+  const plan = currentPlan.slice();
+  plan[index] = null;
+  plan[index] = chooseMeal(plan, index, candidates);
+  currentPlan = plan;
   document.getElementById("share-url").hidden = true;
   render();
 }
 
 function pickPlan() {
   const optionLists = nightOptionLists();
-  let best = null;
-  let bestScore = -Infinity;
-  for (let i = 0; i < CANDIDATE_WEEKS; i++) {
-    const plan = randomWeek(optionLists);
-    const score = scorePlan(plan);
-    if (score > bestScore) {
-      best = plan;
-      bestScore = score;
+  const plan = nights.map(function () {
+    return null;
+  });
+  for (const index of shuffled(nights.map(function (night, i) {
+    return i;
+  }))) {
+    const candidates = openMeals(plan, index, optionLists[index]);
+    if (candidates.length > 0) {
+      plan[index] = chooseMeal(plan, index, candidates);
     }
   }
-  return best;
+  return plan;
 }
 
 function multiplierFor(dish) {

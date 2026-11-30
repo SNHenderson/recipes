@@ -46,7 +46,7 @@ Serious Eats search works in the browser: `https://www.seriouseats.com/search?q=
   source: "https://www.seriouseats.com/shrimp-fried-rice-5189755",
   ingredients: [
     { item: "white rice", qty: "2 cups (12 ounces) cooked, ideally day-old" },
-    { item: "lettuce", qty: "6 ounces iceberg (about 1/4 head)", leftover: true },
+    { item: "lettuce", qty: "6 ounces iceberg (about 1/4 head)", use: 0.25 },
     { item: "shrimp", qty: "frozen raw, peeled, 6 ounces large" },
   ],
 },
@@ -57,7 +57,7 @@ Serious Eats search works in the browser: `https://www.seriouseats.com/search?q=
 | `name` | Short and recognizable |
 | `serves` | The serving count the source states. Leave it out when the recipe has no amounts. The planner scales every recipe to 6 servings (4 at dinner plus 2 lunches) using 6 ÷ serves, rounded to the nearest ½. Per-plate or per-sandwich recipes use `serves: 1` |
 | `cook` | `"me"` or `"wife"`. Defaults: wife cooks Monday (long) and Wednesday (short); "me" cooks Tuesday and Thursday with about 30 minutes. If both cook a dish, enter it twice |
-| `family` | Recipes in the same family never land in the same week. Reuse an existing family when the dish fills the same slot (`sheet pan`, `curry`, `noodles`, `pasta`, `sandwich`, `breakfast`, `soup`, `rice bowl`, `burgers`, `meatballs`, `enchiladas`, `quick`, …). Otherwise use a new one. Don't create a `seafood` family, since that would cap fish at one night a week |
+| `family` | Recipes in the same family never land in the same week. Reuse an existing family when the dish fills the same slot (`sheet pan`, `curry`, `noodles`, `pasta`, `sandwich`, `breakfast`, `soup`, `rice bowl`, `cheesy rice`, `fried rice`, `grain bowl`, `casserole`, `meat and potatoes`, `stewed beans`, `tacos`, `burgers`, `meatballs`, `quick`, …). Families are formats, not cuisines. Before making a new one, check whether the dish fits an existing format. Keep rice spread across a few families so a week can still have more than one rice dinner. Otherwise use a new one. Don't create a `seafood` family, since that would cap fish at one night a week |
 | `season` | `"year_round"`, `"cool"` (Oct–Apr) or `"summer"` (May–Sep). Never both cool and summer |
 | `fast` | Use the source's stated total time: about 35 min or less is fast. Pressure cooker recipes count as fast. If no total time is stated, add up the step times and say what you decided. Hands-off simmering can count as fast if the household agrees |
 | `scales` | Almost always `true` (double it, or use a second pan) |
@@ -72,12 +72,13 @@ Serious Eats search works in the browser: `https://www.seriouseats.com/search?q=
 
 ### 3. Ingredient lines
 
-`{ item, qty, optional, leftover }` or `{ component: "Name" }`.
+`{ item, qty, optional, use }` or `{ component: "Name" }`.
 
 - **`item` must be a name in `INGREDIENTS`.** Reuse existing names so the planner can pair leftovers. One thing, one name: `lettuce` (not `bibb lettuce`), `serrano chilies` (also green and red chilies), `tomato` (also plum), `potatoes`, `onion` versus `red onion` (different), `scallions`, `cilantro`, `canned chickpeas`, `dried pasta` (shape in `qty`), `oil` (neutral) versus `extra virgin olive oil`, `boneless chicken thighs`, `salmon filets`, `shrimp`, `white fish`. Put varieties, brands and cuts in `qty`.
 - **`qty`** is the source text. Leave out water. Combine repeats of the same item into one line (`"2 tablespoons + 1/2 teaspoon"`). Write sizes with a hyphen (`"28-ounce can"`, `"2-inch knob"`) so the scaler won't multiply them. Use digits rather than words where you can. Interpretation for readability is allowed, for example `"1 (15.5-ounce) can"`.
 - **`optional: true`** is for garnishes, "for serving" items and toppings. Optional lines are ignored in scoring and shown in their own grocery section.
-- **`leftover: true`** means this recipe uses only part of a perishable pack and the rest would spoil: herb bunches, scallions, half a cabbage, a carton of cream, a bag of greens, half a pepper. Don't mark items used whole (a block of paneer, a can, a bag of spinach the household uses up) or items that keep (onions, red onions, tortillas, cheese, frozen anything). Staples are never leftovers.
+- **`use`** is the fraction of a store pack this line uses as written, before scaling (`use: 0.25` is a quarter of the pack). Set it when the recipe uses only part of a perishable pack and the rest would spoil: herb bunches, scallions, half a cabbage, a carton of cream, a bag of greens, half a pepper. The item needs an entry in `PACKS` in `ingredients.js`, which holds the household's usual Wegmans pack and its price. Work the fraction out from the source amount and the pack size. When the source gives no amount, ask. Don't set `use` on items used whole (a block of paneer, a can, a bag of spinach the household uses up) or items that keep (onions, red onions, tortillas, cheese, frozen anything). A required `PACKS` item without `use` counts as using up whatever is left of that pack. Staples never get `use`.
+  Conversions used so far: a bunch of scallions is about 7 (1 cup sliced). A herb bunch is about 1 1/4 cups chopped. A handful of herbs is 1/4 cup, and a large handful is 1/2 cup. Celery has about 9 ribs. An iceberg head is about 4 cups shredded. The 6-ounce spinach bag is about 7 cups loose, and the spring mix about 6 cups. The 6-ounce feta is about 1 1/2 cups crumbled.
 - **Any herbs:** if the dish works with whatever herb is around, use `item: "fresh tender herbs"` (a wildcard matching parsley, cilantro, mint, dill and basil). If the herb is the point of the dish (cilantro in dal, mint in the pita chop, basil in pesto), name it.
 - **`"green beans or broccoli"`** is the other wildcard ("whichever is around").
 
@@ -111,10 +112,12 @@ const known=new Set(INGREDIENTS);const bad=[];
 for(const d of RECIPES.concat(COMPONENTS,SIDES))for(const i of d.ingredients){if(i.item&&!known.has(i.item))bad.push(d.name+": "+i.item);if(i.component&&!findComponent(i.component))bad.push(d.name+": component "+i.component);}
 for(const r of RECIPES)for(const s of r.sides||[])if(!findSide(s))bad.push(r.name+": side "+s);
 for(const s of STAPLES)if(!known.has(s))bad.push("staple "+s);
+for(const d of RECIPES.concat(COMPONENTS,SIDES))for(const i of d.ingredients)if(i.use&&!PACKS[i.item]&&i.item!=="fresh tender herbs")bad.push(d.name+": no pack for "+i.item);
+for(const k of Object.keys(PACKS))if(!known.has(k))bad.push("pack "+k);
 console.log(bad.length?bad:"ok");pickPlan();`,ctx);'
 ```
 
-3. **Check pairing.** If a new `leftover` item has no other required user in the same season, add it to `GAPS.md`, or make it optional or unmarked if the household agrees.
+3. **Check pairing.** If a new `use` item has no other required user in the same season, add it to `GAPS.md`, or make it optional or unmarked if the household agrees.
 4. **Optional sanity check of frequency.** Run `pickPlan()` a few thousand times in that same harness and make sure the new recipe isn't at 0% or dominating (over 30% of weeks).
 5. Commit and push. Pages redeploys in about a minute, and `git push` is the deploy.
 
@@ -130,12 +133,10 @@ console.log(bad.length?bad:"ok");pickPlan();`,ctx);'
 
 | Situation | Score |
 |---|---|
-| A leftover item used by another dinner that week | +2 |
-| A leftover used only through a wildcard | +1 |
-| A leftover nothing else uses | −1 |
+| Each dollar of pack left over at the end of the week (sum of `use` × scale per item, rounded up to whole packs, times the `PACKS` price; wildcard herbs fill whichever bunch is already open) | −1 |
 | A component shared by 2 dinners | +2 |
 | Fast or long recipe matches the night | ±1 |
 | Each processed-meat dinner beyond the first | −2 |
-| 2+ vegetarian dinners on non-busy nights | +3 |
+| 2+ vegetarian dinners on non-busy nights | +1 |
 
-Tapping Generate builds 30 random weeks (one per family, families weighted by the square root of their size, skipping dinners from the last 2 weeks saved with "Use this week") and keeps the best-scoring one.
+Tapping Generate fills the nights one at a time in random order, one dinner per family, skipping dinners from the last 2 weeks saved with "Use this week". Each dinner's chance is its variety weight (1 ÷ √family size, split across its side options) × e^(score gain ÷ `PICK_TEMPERATURE`), so dinners that fit the nights already picked are likelier without being certain. Swap redraws one night the same way. Lower `PICK_TEMPERATURE` means less waste and less variety.

@@ -387,6 +387,31 @@ const STAPLES = [
   "worcestershire sauce",
 ];
 
+const PACKS = {
+  "avocado": { pack: "1 avocado", price: 0.99 },
+  "basil": { pack: "3-ounce organic family pack", price: 4.99 },
+  "cabbage": { pack: "1 head green cabbage (avg 3 lb)", price: 2.97 },
+  "celery": { pack: "1 head", price: 2.29 },
+  "cilantro": { pack: "1 bunch", price: 0.99 },
+  "cream": { pack: "1 pint heavy cream", price: 2.99 },
+  "dill": { pack: "1 bunch", price: 2.49 },
+  "english cucumber": { pack: "1 cucumber", price: 0.69 },
+  "feta": { pack: "6-ounce crumbled", price: 3.49 },
+  "fresh thyme": { pack: "1 bunch", price: 2.49 },
+  "green beans": { pack: "12-ounce organic bag", price: 3.99 },
+  "bell peppers": { pack: "3-pack mixed peppers (16 ounces)", price: 4.49 },
+  "lettuce": { pack: "1 head iceberg", price: 2.49 },
+  "mint": { pack: "1 bunch", price: 2.49 },
+  "mung bean sprouts": { pack: "8-ounce bag", price: 3.29 },
+  "napa cabbage": { pack: "16-ounce bag", price: 4.49 },
+  "parsley": { pack: "1 bunch Italian", price: 1.49 },
+  "salad greens": { pack: "5-ounce spring mix", price: 3.49 },
+  "scallions": { pack: "1 bunch", price: 1.29 },
+  "sour cream": { pack: "8-ounce tub", price: 1.29 },
+  "spinach": { pack: "6-ounce baby spinach", price: 1.99 },
+  "zucchini": { pack: "1 zucchini", price: 2.29 },
+};
+
 const CATEGORIES = {
   "PRODUCE": ["anaheim peppers", "apples", "arugula", "avocado", "baby bok choy", "basil", "bell peppers", "broccoli", "brussels sprouts", "cabbage", "carrot", "celery", "cherry tomatoes", "cilantro", "corn kernels", "crunchy vegetables", "curry vegetables", "cut vegetables", "dill", "eggplant", "english cucumber", "fresh tender herbs", "fresh thyme", "fruit", "garlic", "ginger", "green beans", "green beans or broccoli", "kale", "leek", "lemon", "lettuce", "limes", "mint", "mixed greens", "mung bean sprouts", "napa cabbage", "onion", "parsley", "persian cucumbers", "pico de gallo", "poblano pepper", "potatoes", "radish", "red cabbage", "red onion", "salad greens", "scallions", "serrano chilies", "spinach", "sweet potatoes", "thai chiles", "tomatillos", "tomato", "zucchini"],
   "DAIRY/FRIDGE": ["american cheese", "butter", "cheddar", "cream", "cream cheese", "eggs", "extra-firm tofu", "feta", "greek yogurt", "gruyere", "havarti", "hummus", "milk", "mozzarella", "parmigiano reggiano", "pecorino fiore sardo", "pecorino romano", "pickles", "provolone", "ricotta", "sour cream", "store-bought pesto", "swiss cheese"],
