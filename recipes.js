@@ -1161,7 +1161,7 @@ const RECIPES = [
       { item: "thai chiles", qty: "thinly sliced", optional: true },
       { item: "limes", qty: "2" },
       { item: "hoisin sauce", qty: "for serving", optional: true },
-      { item: "sriracha", qty: "for serving" },
+      { item: "sriracha", qty: "for serving", optional: true },
     ],
   },
   {
@@ -1995,6 +1995,7 @@ const RECIPES = [
       { item: "havarti", qty: "10 slices (about 1/2 pound)" },
       { item: "mayonnaise", qty: "1/4 to 1/3 cup" },
       { item: "coarse sea salt", qty: "flaky" },
+      { item: "black pepper", qty: "freshly cracked" },
     ],
   },
   {
