@@ -2,6 +2,7 @@ const WEIGHTS = {
   leftoverUsed: 2,
   leftoverWasted: -1,
   componentShared: 2,
+  extraProcessedMeat: -2,
   fastMatch: 1,
   fastMismatch: -1,
 };
@@ -361,6 +362,12 @@ function scorePlan(plan) {
         score += WEIGHTS.componentShared;
       }
     }
+  }
+  const processedCount = plan.filter(function (meal) {
+    return meal && meal.recipe.processed;
+  }).length;
+  if (processedCount > 1) {
+    score += WEIGHTS.extraProcessedMeat * (processedCount - 1);
   }
   plan.forEach(function (meal, index) {
     if (!meal) {
