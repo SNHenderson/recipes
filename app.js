@@ -107,7 +107,7 @@ function optionsFor(night, season) {
       if (!recipe.easy) {
         continue;
       }
-    } else if (recipe.cook !== night.cook) {
+    } else if (recipe.cook !== night.cook || recipe.busyOnly) {
       continue;
     }
     if (!inSeason(recipe, season)) {
@@ -236,19 +236,19 @@ function mealSummary(meal) {
         leftovers.add(ingredient.item);
       }
       items.add(ingredient.item);
-      for (const member of WILDCARDS[ingredient.item] || []) {
-        items.add(member);
-      }
     }
   }
+  const wildcards = new Set();
   for (const [wildcard, members] of Object.entries(WILDCARDS)) {
-    if (members.some(function (member) {
+    if (items.has(wildcard)) {
+      wildcards.add(wildcard);
+    } else if (members.some(function (member) {
       return items.has(member);
     })) {
       items.add(wildcard);
     }
   }
-  const summary = { items: items, leftovers: leftovers, components: parts.components };
+  const summary = { items: items, leftovers: leftovers, components: parts.components, wildcards: wildcards };
   mealSummaries.set(meal, summary);
   return summary;
 }
@@ -302,6 +302,22 @@ function countIn(summaries, key, item) {
   return count;
 }
 
+function claimWildcard(summaries, ownerIndex, item, spentWildcards) {
+  for (let i = 0; i < summaries.length; i++) {
+    if (i === ownerIndex) {
+      continue;
+    }
+    for (const wildcard of summaries[i].wildcards) {
+      const key = i + ":" + wildcard;
+      if (!spentWildcards.has(key) && WILDCARDS[wildcard].includes(item)) {
+        spentWildcards.add(key);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function scorePlan(plan) {
   const summaries = [];
   for (const meal of plan) {
@@ -311,19 +327,32 @@ function scorePlan(plan) {
   }
   let score = 0;
   const scored = new Set();
-  for (const summary of summaries) {
+  const spentWildcards = new Set();
+  summaries.forEach(function (summary, index) {
     for (const item of summary.leftovers) {
-      if (scored.has(item)) {
+      if (scored.has(item) || WILDCARDS[item]) {
         continue;
       }
       scored.add(item);
+      if (countIn(summaries, "items", item) >= 2 || claimWildcard(summaries, index, item, spentWildcards)) {
+        score += WEIGHTS.leftoverUsed;
+      } else {
+        score += WEIGHTS.leftoverWasted;
+      }
+    }
+  });
+  summaries.forEach(function (summary, index) {
+    for (const item of summary.leftovers) {
+      if (!WILDCARDS[item] || spentWildcards.has(index + ":" + item)) {
+        continue;
+      }
       if (countIn(summaries, "items", item) >= 2) {
         score += WEIGHTS.leftoverUsed;
       } else {
         score += WEIGHTS.leftoverWasted;
       }
     }
-  }
+  });
   const sharedComponents = new Set();
   for (const summary of summaries) {
     for (const name of summary.components) {
