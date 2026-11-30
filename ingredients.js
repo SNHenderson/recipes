@@ -260,6 +260,7 @@ const INGREDIENTS = [
 ];
 
 const STAPLES = [
+  "nori",
   "all-purpose flour",
   "apple cider vinegar",
   "asafoetida",

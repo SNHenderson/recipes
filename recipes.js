@@ -1381,7 +1381,7 @@ const RECIPES = [
       { item: "kosher salt", qty: "1/4 teaspoon" },
       { item: "rice vinegar", qty: "1 1/2 teaspoons unseasoned" },
       { item: "sugar", qty: "1/2 teaspoon" },
-      { item: "nori", qty: "2 sheets (8 by 7 1/2 inch)", leftover: true },
+      { item: "nori", qty: "2 sheets (8 by 7 1/2 inch)" },
       { item: "avocado", qty: "1/2", leftover: true },
       { item: "carrot", qty: "1 small" },
       { item: "english cucumber", qty: "1/4", leftover: true },
