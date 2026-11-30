@@ -320,6 +320,7 @@ const RECIPES = [
   },
   {
     name: "Turkey Applejack",
+    easy: true,
     sides: ["Chips", "Vinegar coleslaw"],
     cook: "me",
     family: "sandwich",
@@ -340,6 +341,7 @@ const RECIPES = [
   },
   {
     name: "BLT",
+    easy: true,
     sides: ["Chips", "Vinegar coleslaw"],
     serves: 1,
     cook: "me",
@@ -360,6 +362,7 @@ const RECIPES = [
   },
   {
     name: "Italian sub (Dr. Frank's Special)",
+    easy: true,
     sides: ["Chips", "Vinegar coleslaw"],
     cook: "me",
     family: "sandwich",
@@ -384,6 +387,7 @@ const RECIPES = [
   },
   {
     name: "Big Mike",
+    easy: true,
     sides: ["Chips", "Vinegar coleslaw"],
     cook: "me",
     family: "sandwich",
@@ -424,6 +428,7 @@ const RECIPES = [
   },
   {
     name: "Hummus bowls",
+    easy: true,
     cook: "me",
     family: "hummus bowl",
     season: "year_round",
@@ -448,6 +453,7 @@ const RECIPES = [
   },
   {
     name: "Classic breakfast plate",
+    easy: true,
     cook: "me",
     family: "breakfast",
     season: "year_round",
@@ -627,6 +633,7 @@ const RECIPES = [
   },
   {
     name: "Chana masala",
+    easy: true,
     serves: 2,
     cook: "me",
     family: "curry",
@@ -839,6 +846,7 @@ const RECIPES = [
   },
   {
     name: "Curry chicken salad",
+    easy: true,
     serves: 8,
     cook: "me",
     family: "chicken salad",
@@ -859,6 +867,7 @@ const RECIPES = [
   },
   {
     name: "Tacos",
+    easy: true,
     cook: "me",
     family: "tacos",
     season: "year_round",
@@ -1745,6 +1754,7 @@ const RECIPES = [
   },
   {
     name: "Baked dumplings",
+    easy: true,
     sides: ["Sichuan dry-fried green beans", "Broccoli, steamed or roasted"],
     serves: 4,
     cook: "wife",

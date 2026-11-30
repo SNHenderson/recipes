@@ -31,10 +31,10 @@ const FRACTION_DENOMINATORS = [2, 3, 4, 8];
 const UNSCALABLE_QTY = /for serving|as required|as needed|to taste|for garnish|for cooking|store-bought|premade/i;
 
 const nights = [
-  { day: "Mon", cook: "wife", length: "long", company: false },
-  { day: "Tue", cook: "me", length: "short", company: false },
-  { day: "Wed", cook: "wife", length: "short", company: false },
-  { day: "Thu", cook: "me", length: "short", company: false },
+  { day: "Mon", cook: "wife", length: "long", scaleUp: false, busy: false },
+  { day: "Tue", cook: "me", length: "short", scaleUp: false, busy: false },
+  { day: "Wed", cook: "wife", length: "short", scaleUp: false, busy: false },
+  { day: "Thu", cook: "me", length: "short", scaleUp: false, busy: false },
 ];
 
 let currentPlan = [];
@@ -55,6 +55,9 @@ function inSeason(entry, season) {
 }
 
 function prefersFast(night) {
+  if (night.busy) {
+    return true;
+  }
   if (night.cook === "me") {
     return true;
   }
@@ -83,16 +86,34 @@ function dishesOf(meal) {
   return [meal.recipe];
 }
 
+function toggle(night, key, labelText) {
+  const label = el("label");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = night[key];
+  input.addEventListener("change", function () {
+    night[key] = input.checked;
+    regenerate();
+  });
+  label.appendChild(input);
+  label.appendChild(document.createTextNode(" " + labelText));
+  return label;
+}
+
 function optionsFor(night, season) {
   const options = [];
   for (const recipe of RECIPES) {
-    if (recipe.cook !== night.cook) {
+    if (night.busy) {
+      if (!recipe.easy) {
+        continue;
+      }
+    } else if (recipe.cook !== night.cook) {
       continue;
     }
     if (!inSeason(recipe, season)) {
       continue;
     }
-    if (night.company && !recipe.scales) {
+    if (night.scaleUp && !recipe.scales) {
       continue;
     }
     const sideNames = recipe.sides || [];
@@ -507,17 +528,8 @@ function renderNight(night, meal, usage) {
       )
     );
   }
-  const companyLabel = el("label");
-  const company = document.createElement("input");
-  company.type = "checkbox";
-  company.checked = night.company;
-  company.addEventListener("change", function () {
-    night.company = company.checked;
-    regenerate();
-  });
-  companyLabel.appendChild(company);
-  companyLabel.appendChild(document.createTextNode(" Company"));
-  settings.appendChild(companyLabel);
+  settings.appendChild(toggle(night, "scaleUp", "Scale up"));
+  settings.appendChild(toggle(night, "busy", "Busy"));
   card.appendChild(settings);
 
   if (!meal) {
