@@ -7,6 +7,9 @@ const WEIGHTS = {
 };
 const KNOWN_INGREDIENTS = new Set(INGREDIENTS);
 const KNOWN_STAPLES = new Set(STAPLES);
+const WILDCARDS = {
+  "fresh tender herbs": ["parsley", "cilantro", "mint", "dill", "basil"],
+};
 const CANDIDATE_WEEKS = 30;
 const TARGET_SERVINGS = 6;
 const NUMBER_WORDS = {
@@ -211,6 +214,16 @@ function mealSummary(meal) {
         leftovers.add(ingredient.item);
       }
       items.add(ingredient.item);
+      for (const member of WILDCARDS[ingredient.item] || []) {
+        items.add(member);
+      }
+    }
+  }
+  for (const [wildcard, members] of Object.entries(WILDCARDS)) {
+    if (members.some(function (member) {
+      return items.has(member);
+    })) {
+      items.add(wildcard);
     }
   }
   const summary = { items: items, leftovers: leftovers, components: parts.components };
