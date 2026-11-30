@@ -292,7 +292,6 @@ const STAPLES = [
   "eggs",
   "extra virgin olive oil",
   "fish sauce",
-  "fresh tender herbs",
   "garam masala",
   "garlic",
   "garlic powder",
