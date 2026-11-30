@@ -65,6 +65,17 @@ const COMPONENTS = [
       { item: "msg", qty: "healthy sprinkle", optional: true },
     ],
   },
+  {
+    name: "Tzatziki",
+    source: "https://www.seriouseats.com/greek-yogurt-tzatziki-recipe",
+    ingredients: [
+      { item: "persian cucumbers", qty: "1 pound (6 baby cucumbers)" },
+      { item: "greek yogurt", qty: "2 cups strained" },
+      { item: "garlic", qty: "4 cloves" },
+      { item: "dill", qty: "1 large handful" },
+      { item: "lemon", qty: "juice of 1" },
+    ],
+  },
 ];
 
 const SIDES = [
@@ -479,17 +490,15 @@ const RECIPES = [
       { item: "hummus", qty: "premade" },
       { item: "brown rice" },
       { item: "spinach", qty: "fresh or frozen chopped", optional: true },
-      { item: "english cucumber", qty: "plus some grated for tzatziki" },
+      { item: "english cucumber" },
       { item: "cherry tomatoes" },
       { item: "olives", optional: true },
       { item: "feta", leftover: true },
-      { item: "greek yogurt", qty: "about 1 cup, for homemade tzatziki" },
-      { item: "garlic", qty: "1 clove, for tzatziki" },
-      { item: "lemon", qty: "juice of 1/2, for tzatziki" },
       { item: "kosher salt" },
       { item: "black pepper" },
       { item: "fresh tender herbs", qty: "a handful, any (parsley, cilantro, mint, dill)", leftover: true },
       { item: "pitas", optional: true, qty: "whole-wheat" },
+      { component: "Tzatziki" },
     ],
   },
   {
