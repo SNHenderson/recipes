@@ -88,6 +88,7 @@ const INGREDIENTS = [
   "curry leaves",
   "curry vegetables",
   "cut vegetables",
+  "dark soy sauce",
   "dijon mustard",
   "dill",
   "dried chilies",
@@ -162,6 +163,7 @@ const INGREDIENTS = [
   "ketchup",
   "kimchi",
   "kosher salt",
+  "labneh",
   "lard",
   "leek",
   "lemon",
@@ -191,6 +193,7 @@ const INGREDIENTS = [
   "oil",
   "olives",
   "onion",
+  "oyster sauce",
   "pancake toppings",
   "paneer",
   "panko",
@@ -212,6 +215,7 @@ const INGREDIENTS = [
   "poblano pepper",
   "pomegranate molasses",
   "pork belly",
+  "pork loin",
   "potatoes",
   "prosciutto",
   "provolone",
@@ -244,6 +248,7 @@ const INGREDIENTS = [
   "sesame paste",
   "sesame seeds",
   "shaoxing wine",
+  "shiitake mushrooms",
   "shishito peppers",
   "shrimp",
   "sichuan peppercorns",
@@ -282,12 +287,14 @@ const INGREDIENTS = [
   "wheat bread",
   "wheat noodles",
   "white fish",
+  "white pepper",
   "white rice",
   "white vinegar",
   "whole chicken",
   "whole-grain mustard",
   "worcestershire sauce",
   "yacai",
+  "za'atar",
   "zucchini",
 ];
 
@@ -322,6 +329,7 @@ const STAPLES = [
   "crushed red pepper",
   "cumin",
   "cumin seeds",
+  "dark soy sauce",
   "dijon mustard",
   "dried chilies",
   "dried mint",
@@ -364,6 +372,7 @@ const STAPLES = [
   "nutmeg",
   "oil",
   "onion",
+  "oyster sauce",
   "panko",
   "paprika",
   "peanut oil",
@@ -388,10 +397,12 @@ const STAPLES = [
   "tomato paste",
   "turmeric",
   "vanilla extract",
+  "white pepper",
   "white rice",
   "white vinegar",
   "whole-grain mustard",
   "worcestershire sauce",
+  "za'atar",
 ];
 
 const PACKS = {
@@ -420,10 +431,10 @@ const PACKS = {
 };
 
 const CATEGORIES = {
-  "PRODUCE": ["anaheim peppers", "apples", "arugula", "avocado", "baby bok choy", "basil", "bell peppers", "broccoli", "brussels sprouts", "cabbage", "carrot", "celery", "cherry tomatoes", "chives", "cilantro", "corn kernels", "crunchy vegetables", "curry vegetables", "cut vegetables", "dill", "eggplant", "english cucumber", "fresh tender herbs", "fresh thyme", "fruit", "garlic", "ginger", "green beans", "green beans or broccoli", "kale", "leek", "lemon", "lettuce", "limes", "mint", "mixed greens", "mung bean sprouts", "napa cabbage", "onion", "parsley", "persian cucumbers", "pico de gallo", "poblano pepper", "potatoes", "radish", "red cabbage", "red onion", "salad greens", "scallions", "serrano chilies", "shishito peppers", "spinach", "sweet potatoes", "thai chiles", "tomatillos", "tomato", "zucchini"],
-  "DAIRY/FRIDGE": ["american cheese", "butter", "cheddar", "cotija", "cream", "cream cheese", "eggs", "extra-firm tofu", "feta", "greek yogurt", "gruyere", "havarti", "hummus", "milk", "mozzarella", "parmigiano reggiano", "pecorino fiore sardo", "pecorino romano", "pickles", "provolone", "ricotta", "sour cream", "store-bought pesto", "swiss cheese"],
-  "MEAT": ["bacon", "bologna", "bone-in chicken thighs and drumsticks", "boneless chicken thighs", "bratwurst", "chicken drumsticks", "chicken sausage", "cooked chicken", "corned beef", "ground beef", "ground chicken", "ground meat", "ground pork", "ground turkey", "ham", "ham steak", "italian sausage", "lard", "pastrami", "pork belly", "prosciutto", "rotisserie chicken", "salami", "salumi", "sausages", "smoked salmon", "smoked turkey", "whole chicken"],
+  "PRODUCE": ["anaheim peppers", "apples", "arugula", "avocado", "baby bok choy", "basil", "bell peppers", "broccoli", "brussels sprouts", "cabbage", "carrot", "celery", "cherry tomatoes", "chives", "cilantro", "corn kernels", "crunchy vegetables", "curry vegetables", "cut vegetables", "dill", "eggplant", "english cucumber", "fresh tender herbs", "fresh thyme", "fruit", "garlic", "ginger", "green beans", "green beans or broccoli", "kale", "leek", "lemon", "lettuce", "limes", "mint", "mixed greens", "mung bean sprouts", "napa cabbage", "onion", "parsley", "persian cucumbers", "pico de gallo", "poblano pepper", "potatoes", "radish", "red cabbage", "red onion", "salad greens", "scallions", "serrano chilies", "shiitake mushrooms", "shishito peppers", "spinach", "sweet potatoes", "thai chiles", "tomatillos", "tomato", "zucchini"],
+  "DAIRY/FRIDGE": ["american cheese", "butter", "cheddar", "cotija", "cream", "cream cheese", "eggs", "extra-firm tofu", "feta", "greek yogurt", "gruyere", "havarti", "hummus", "labneh", "milk", "mozzarella", "parmigiano reggiano", "pecorino fiore sardo", "pecorino romano", "pickles", "provolone", "ricotta", "sour cream", "store-bought pesto", "swiss cheese"],
+  "MEAT": ["bacon", "bologna", "bone-in chicken thighs and drumsticks", "boneless chicken thighs", "bratwurst", "chicken drumsticks", "chicken sausage", "cooked chicken", "corned beef", "ground beef", "ground chicken", "ground meat", "ground pork", "ground turkey", "ham", "ham steak", "italian sausage", "lard", "pastrami", "pork belly", "pork loin", "prosciutto", "rotisserie chicken", "salami", "salumi", "sausages", "smoked salmon", "smoked turkey", "whole chicken"],
   "FROZEN": ["cauliflower rice", "edamame", "frozen dumplings", "peas", "salmon filets", "shrimp", "white fish"],
-  "ASIAN MARKET": ["chicken bouillon powder", "chili crisp", "chili garlic sauce", "chili oil", "chinese black vinegar", "coconut milk", "crispy shallots", "fish sauce", "gochugaru", "gochujang", "hoisin sauce", "instant ramen noodles", "japanese curry roux", "kimchi", "lemongrass paste", "light soy sauce", "lo mein noodles", "msg", "nori", "peanut oil", "pho noodles", "pickled ginger", "red miso", "rice vinegar", "sake", "sesame oil", "sesame paste", "shaoxing wine", "sichuan peppercorns", "sichuan preserved mustard stems", "soy sauce", "sriracha", "star anise", "sushi rice", "sweet bean paste", "thai curry paste", "thin wheat noodles", "wheat noodles", "yacai"],
+  "ASIAN MARKET": ["chicken bouillon powder", "chili crisp", "chili garlic sauce", "chili oil", "chinese black vinegar", "coconut milk", "crispy shallots", "dark soy sauce", "fish sauce", "gochugaru", "gochujang", "hoisin sauce", "instant ramen noodles", "japanese curry roux", "kimchi", "lemongrass paste", "light soy sauce", "lo mein noodles", "msg", "nori", "oyster sauce", "peanut oil", "pho noodles", "pickled ginger", "red miso", "rice vinegar", "sake", "sesame oil", "sesame paste", "shaoxing wine", "sichuan peppercorns", "sichuan preserved mustard stems", "soy sauce", "sriracha", "star anise", "sushi rice", "sweet bean paste", "thai curry paste", "thin wheat noodles", "wheat noodles", "white pepper", "yacai"],
   "INDIAN MARKET": ["asafoetida", "cloves", "coriander seeds", "cumin", "cumin seeds", "curry leaves", "fennel seeds", "fresh coconut paste", "garam masala", "ghee", "ground cardamom", "ground coriander", "kala namak", "kashmiri chili powder", "kasuri methi", "maize flour", "mustard seeds", "paneer", "red chili paste", "red chili powder", "tamarind", "tej patta", "turmeric", "tuvar dal"],
 };
