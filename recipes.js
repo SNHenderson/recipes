@@ -699,7 +699,7 @@ const RECIPES = [
     processed: true,
     source: "https://www.allrecipes.com/recipe/282477/korean-street-toast/",
     ingredients: [
-      { item: "cabbage", qty: "1 cup thinly sliced green" },
+      { item: "cabbage", qty: "1 cup thinly sliced green", use: 0.08 },
       { item: "carrot", qty: "1/3 cup julienned" },
       { item: "scallions", qty: "1 stalk", use: 0.14 },
       { item: "kosher salt", qty: "1/2 teaspoon" },
